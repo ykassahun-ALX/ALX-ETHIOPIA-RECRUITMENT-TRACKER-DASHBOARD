@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ALX Ethiopia's Recruitment Tracker Dashboard</title>
+<style>
+  :root{
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-alt: #F5F5F5;
+    --ink: #0A0A0A;
+    --muted: #6B6B6B;
+    --border: #E3E3E3;
+    --accent: #111111;
+    --accent-dark: #111111;
+    --accent-hover: #2B2B2B;
+    --accent-contrast: #FFFFFF;
+    --accent-soft: #F0F0F0;
+    --activated: #3B6E9E;
+    --activated-soft: #E7EFF6;
+    --warn: #B9762F;
+    --warn-soft: #F4E5D2;
+    --danger: #A6483F;
+    --track: #EBEBEB;
+    --paid-color: #1F6E46;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,0.05), 0 1px 12px rgba(0,0,0,0.04);
+    --header-bg: #FFFFFF;
+    --header-border: #EAEAEA;
+  }
+  html[data-theme="dark"]{
+    --bg: #17181A;
+    --surface: #1F2023;
+    --surface-alt: #26282B;
+    --ink: #E9E9EA;
+    --muted: #9C9FA3;
+    --border: #35373B;
+    --accent: #E8E8E8;
+    --accent-dark: #E8E8E8;
+    --accent-hover: #D2D2D2;
+    --accent-contrast: #16171A;
+    --accent-soft: #2A2C30;
+    --activated: #7BB2E3;
+    --activated-soft: #24313E;
+    --warn: #E0A868;
+    --warn-soft: #3B301F;
+    --danger: #DD9089;
+    --track: #2C2E32;
+    --paid-color: #4FB584;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 1px 14px rgba(0,0,0,0.32);
+    --header-bg: #0A0A0A;
+    --header-border: #232323;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    transition: background .2s ease, color .2s ease;
+  }
+  h1,h2,h3{
+    font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .num{ font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .wrap{ max-width: 1280px; margin: 0 auto; padding: 0 24px 64px; }
+  header.top{
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    color: var(--ink);
+    padding: 16px 0;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  header.top .inner{ max-width: 1280px; margin: 0 auto; padding: 0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; box-sizing:border-box; }
+  .brand{ display:flex; align-items:center; gap:10px; margin-left:21px; }
+  .brand-logo{ height:28px; width:auto; flex-shrink:0; display:block; }
+  .brand-logo.logo-dark{ display:none; }
+  html[data-theme="dark"] .brand-logo.logo-light{ display:none; }
+  html[data-theme="dark"] .brand-logo.logo-dark{ display:block; }
+  .brand-text h1{ font-size: 17px; color:var(--ink); }
+  .brand-text p{ margin:2px 0 0; font-size:12.5px; color: var(--muted); }
+  .top-meta{ text-align:right; font-size:12.5px; color: var(--muted); }
+  .top-meta .rows{ font-size: 20px; font-weight:600; color:var(--ink); }
+  .top-right{ display:flex; align-items:center; gap:14px; }
+
+  .view-toggle{
+    display:flex; align-items:center; background: var(--surface-alt); border:1px solid var(--border);
+    border-radius:999px; padding:3px; gap:2px;
+  }
+  .view-toggle button{
+    display:flex; align-items:center; gap:6px; border:none; background:none; cursor:pointer;
+    padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:600; color:var(--muted);
+    font-family: inherit; white-space:nowrap;
+  }
+  .view-toggle button.active{ background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .view-toggle button .dot{ width:6px; height:6px; border-radius:50%; background: currentColor; opacity:.55; }
+
+  #themeToggle{
+    display:flex; align-items:center; gap:7px; background: var(--surface-alt);
+    border: 1px solid var(--border); color:var(--ink); border-radius:999px;
+    padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;
+    font-family: inherit;
+  }
+  #themeToggle:hover{ background: var(--border); }
+
+  section{ margin-top: 28px; }
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap;}
+  .section-head h2{ font-size:16px; }
+  .section-head .sub{ color: var(--muted); font-size:12.5px; }
+
+  #uploadCard{ margin-top: -28px; position:relative; z-index:2; }
+  .dropzone{
+    border: 1.5px dashed #B9C7BE;
+    border-radius: var(--radius);
+    padding: 26px;
+    text-align:center;
+    cursor:pointer;
+    background: var(--surface-alt);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{ border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone .hint{ color: var(--muted); font-size:12.5px; margin-top:4px; }
+  .dropzone strong{ color: var(--accent-dark); }
+  #fileStatus{ margin-top:12px; font-size:13px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+  #fileStatus.ok{ color: var(--accent-dark); font-weight:600; }
+  .spinner{
+    width:14px; height:14px; border-radius:50%;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    animation: spin .7s linear infinite; display:none;
+  }
+  .spinner.show{ display:inline-block; }
+  @keyframes spin{ to{ transform: rotate(360deg);} }
+
+  .filter-grid{ display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:18px; }
+  .filter-grid.no-module{ grid-template-columns: 1fr 1.3fr; }
+  @media (max-width: 900px){ .filter-grid{ grid-template-columns: 1fr; } }
+  .filter-label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--muted); font-weight:600; margin-bottom:8px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+
+  .date-dropdown{ position:relative; display:inline-block; }
+  .date-dropdown-trigger{
+    display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--ink);
+    cursor:pointer; font-family:inherit; min-width:220px; justify-content:space-between;
+  }
+  .date-dropdown-trigger:hover{ border-color: var(--accent); }
+  .date-dropdown-caret{ color:var(--muted); font-size:11px; }
+  .date-dropdown-panel{
+    position:absolute; top:calc(100% + 6px); left:0; z-index:50; min-width:240px; max-height:280px;
+    overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    box-shadow: var(--shadow); padding:6px;
+  }
+  .date-dropdown-row{
+    display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:6px; cursor:pointer; font-size:13px;
+  }
+  .date-dropdown-row:hover{ background: var(--surface-alt); }
+  .date-dropdown-row input{ margin:0; accent-color: var(--accent); }
+  .date-dropdown-row.latest .date-dropdown-tag{
+    font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);
+    background:var(--surface-alt); border-radius:4px; padding:1px 5px; margin-left:auto;
+  }
+  .date-dropdown-row.date-dropdown-all{ font-weight:600; }
+  .date-dropdown-divider{ height:1px; background:var(--border); margin:4px 2px 6px; }
+  .chip{
+    border:1px solid var(--border); background:var(--surface); border-radius:999px;
+    padding:5px 12px; font-size:12.5px; cursor:pointer; color:var(--muted);
+    user-select:none; transition: all .12s ease;
+  }
+  .chip:hover{ border-color: var(--accent); }
+  .chip.active{ background: var(--accent); border-color: var(--accent); color:var(--accent-contrast); font-weight:600; }
+  select, input[type=text]{
+    width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px;
+    font-size:13px; background:var(--surface); color: var(--ink); font-family: inherit;
+  }
+  .filter-actions{ margin-top:14px; display:flex; justify-content:flex-end; }
+  .link-btn{ background:none; border:none; color: var(--accent-dark); font-size:12.5px; cursor:pointer; font-weight:600; text-decoration:underline; }
+  .filters-toggle{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none; }
+  .filters-toggle input{ margin:0; accent-color: var(--accent); width:15px; height:15px; }
+  .filters-toggle.is-off{ color: var(--warn); font-weight:600; }
+
+  .stat-grid{ display:grid; grid-template-columns: repeat(5, 1fr); gap:16px; }
+  @media (max-width: 1100px){ .stat-grid{ grid-template-columns: repeat(3,1fr);} }
+  @media (max-width: 640px){ .stat-grid{ grid-template-columns: repeat(2,1fr);} }
+  .stat-card{ position:relative; background:var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding:18px; box-shadow: var(--shadow); }
+  .stat-card .label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; padding-right:22px; }
+  .stat-card .value{ font-size:28px; font-weight:700; margin-top:6px; color: var(--ink); }
+  .stat-card .footnote{ font-size:12px; color:var(--muted); margin-top:4px; }
+  .stat-card.accent{ border-left: 4px solid var(--accent); }
+  .stat-card.blue{ border-left: 4px solid var(--activated); }
+  .stat-card.warn{ border-left: 4px solid var(--warn); }
+  .stat-export-btn{
+    position:absolute; top:14px; right:14px; width:22px; height:22px; border-radius:6px;
+    background:var(--surface-alt); border:1px solid var(--border); color:var(--muted);
+    font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    padding:0; line-height:1;
+  }
+  .stat-export-btn:hover{ background:var(--accent); border-color:var(--accent); color:var(--accent-contrast); }
+
+  .charts-row{ display:grid; grid-template-columns: 1fr 1.6fr; gap:18px; }
+  @media (max-width: 900px){ .charts-row{ grid-template-columns: 1fr; } }
+  .gender-card{ max-width: 520px; }
+  .gender-flex{ display:flex; align-items:center; gap:22px; }
+  .chart-box-donut{ width:150px; height:150px; flex-shrink:0; }
+  .donut-center{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    text-align:center; pointer-events:none;
+  }
+  .donut-center-value{ font-size:19px; font-weight:700; color:var(--ink); line-height:1.1; }
+  .donut-center-label{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:1px; }
+  .gender-legend{ flex:1; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .gender-legend-row{ display:flex; align-items:center; gap:8px; font-size:12.5px; }
+  .gender-legend-icon{
+    width:20px; height:20px; border-radius:6px; flex-shrink:0; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
+  }
+  .gender-legend-label{ color:var(--ink); font-weight:600; flex:1; }
+  .gender-legend-count{ color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:11.5px; }
+  .gender-legend-pct{ color:var(--ink); font-weight:700; font-family:"IBM Plex Mono",monospace; font-size:12.5px; width:48px; text-align:right; }
+  .toggle-group{ display:flex; gap:4px; background:var(--surface-alt); border-radius:8px; padding:3px; }
+  .toggle-group button{
+    border:none; background:none; padding:5px 12px; font-size:12px; border-radius:6px; cursor:pointer; color:var(--muted); font-weight:600;
+  }
+  .toggle-group button.active{ background:var(--surface); color:var(--accent-dark); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  canvas{ max-width:100%; }
+  .chart-box{ position:relative; width:100%; }
+  .chart-box-sm{ height:180px; }
+  .chart-box-md{ height:240px; }
+  .legend-note{ font-size:11.5px; color:var(--muted); margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; }
+  .legend-dot{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+
+  .sort-select{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); }
+  .sort-select select{ width:auto; padding:5px 8px; }
+  .lane{ display:grid; grid-template-columns: 30px 120px 1fr 240px 26px; align-items:center; gap:14px; padding:10px 0; border-bottom: 1px solid var(--border); }
+  .lane:last-child{ border-bottom:none; }
+  .rank{
+    width:26px; height:26px; border-radius:50%; background: var(--surface-alt); color: var(--ink);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px; flex-shrink:0;
+    font-family:"IBM Plex Mono", monospace; border:1px solid var(--border);
+  }
+  .lane:nth-child(2) .rank{ background: var(--accent); color:var(--accent-contrast); border-color: var(--accent); }
+  .lane-country{ width:120px; flex-shrink:0; font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lane-track-wrap{ min-width:0; background: var(--track); border-radius:5px; overflow:hidden; height:20px; }
+  .track{ position:relative; height:100%; }
+  .track .seg-activated{ position:absolute; top:0; left:0; height:100%; background: var(--activated); opacity:.55; }
+  .track .seg-paid{ position:absolute; top:0; left:0; height:100%; background: var(--paid-color); }
+  .lane-numbers{ width:240px; flex-shrink:0; display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; font-size:11.5px; color:var(--muted); text-align:right; }
+  .lane-numbers b{ display:block; color:var(--ink); font-family:"IBM Plex Mono",monospace; font-size:12.5px; }
+  .lane-numbers .metric-label{ display:block; }
+  .lane-checkbox{ flex-shrink:0; }
+  .lane-head{ display:grid; grid-template-columns: 30px 120px 1fr 240px 26px; gap:14px; padding-bottom:8px; margin-bottom:2px; border-bottom: 1px solid var(--border); }
+  .lane-head span{ font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
+  .lane-head .head-numbers{ display:grid; grid-template-columns: repeat(4,1fr); gap:8px; text-align:right; }
+
+  .table-toolbar{ display:flex; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+  .table-toolbar input[type=text]{ max-width:280px; }
+  .btn{
+    background: var(--accent); color:var(--accent-contrast); border:none; border-radius:8px; padding:8px 14px;
+    font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .btn:hover{ background: var(--accent-hover); }
+  .btn.secondary{ background:var(--surface); color:var(--ink); border:1px solid var(--border); }
+  table{ width:100%; border-collapse: collapse; font-size:12.8px; }
+  thead th{
+    text-align:left; padding:8px 10px; background: var(--surface-alt); color:var(--muted);
+    font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em;
+    border-bottom:1px solid var(--border); position:sticky; top:0;
+  }
+  tbody td{ padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr:hover{ background: var(--surface-alt); }
+  .table-scroll{ max-height: 520px; overflow:auto; border:1px solid var(--border); border-radius:8px; }
+  .badge{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; margin:1px 3px 1px 0; }
+  .badge.prog{ background: var(--surface-alt); color: var(--accent-dark); }
+  .badge.multi{ background: var(--warn-soft); color: var(--warn); }
+  .module-line{ font-size:11.5px; color:var(--muted); display:block; }
+  .yes{ color: var(--accent-dark); font-weight:700; }
+  .no{ color: var(--muted); }
+  .pager{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; color:var(--muted); }
+  .pager .btn.secondary{ padding:5px 10px; }
+
+  .empty-state{ text-align:center; padding:50px 20px; color:var(--muted); }
+  .empty-state h2{ color:var(--ink); font-size:17px; margin-bottom:6px; }
+
+  #dashboardBody{ display:none; }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,10,10,0.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:1000; padding:20px;
+    animation: modalFadeIn .18s ease;
+  }
+  @keyframes modalFadeIn{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes modalPopIn{ from{ opacity:0; transform: translateY(6px) scale(.97); } to{ opacity:1; transform: translateY(0) scale(1); } }
+  .modal-box{
+    background: var(--surface); border:1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.1);
+    padding:28px; width:340px; max-width:100%;
+    animation: modalPopIn .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .modal-icon{
+    width:44px; height:44px; border-radius:12px; background: var(--accent); color: var(--accent-contrast);
+    display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:16px;
+  }
+  .modal-box h3{ font-family:"Space Grotesk", "Segoe UI", system-ui, sans-serif; font-size:18px; margin-bottom:4px; letter-spacing:-0.01em; }
+  .modal-subtitle{ font-size:12.5px; color:var(--muted); margin-bottom:18px; }
+  .modal-box input{
+    margin-bottom:6px; width:100%; padding:11px 13px; border-radius:9px;
+    border:1.5px solid var(--border); font-size:14px; transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .modal-box input:focus{ outline:none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .modal-error{ color: var(--danger); font-size:12px; min-height:16px; margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+  .modal-actions .btn, .modal-actions .btn.secondary{ padding:9px 16px; border-radius:9px; }
+  .toast{
+    position:fixed; bottom:22px; right:22px; max-width:340px;
+    background: var(--ink); color: var(--bg); padding:12px 16px; border-radius:8px;
+    font-size:13px; line-height:1.4; box-shadow: var(--shadow); z-index:1000;
+  }
+  /* ---------- Country map (inside the Country leaderboard card) ---------- */
+  .country-board{ display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+  .board-main{ flex:1 1 560px; min-width:0; }
+  .map-block{ flex:0 1 340px; padding-left:28px; border-left:1px solid var(--border); }
+  @media (max-width: 1040px){ .map-block{ flex-basis:100%; padding-left:0; border-left:none; padding-top:18px; border-top:1px solid var(--border); } }
+  .map-wrap{ max-width:320px; margin:0 auto; }
+  .map-wrap svg{ width:100%; height:auto; display:block; }
+  .map-side{ margin-top:12px; font-size:12.5px; color:var(--muted); line-height:1.55; }
+  .map-side strong{ color:var(--ink); }
+  .map-side div + div{ margin-top:8px; }
+  .map-bg{ fill:var(--surface-alt); stroke:var(--border); stroke-width:.6; }
+  .map-hub{ fill:var(--activated-soft); stroke:var(--activated); stroke-width:.9; }
+  .map-hub.selected{ fill:var(--activated); fill-opacity:.35; stroke-width:1.6; }
+  .map-hub.dim{ fill:var(--surface-alt); stroke:var(--border); }
+  .map-interactive .map-hub, .map-interactive .map-bubble{ cursor:pointer; }
+  .map-interactive .map-hub:hover{ fill-opacity:.7; }
+  .map-bubble{ stroke-width:1.2; }
+  .map-bubble.enrolled{ fill:var(--accent); fill-opacity:.5; stroke:var(--accent); }
+  .map-bubble.paid{ fill:var(--paid-color); fill-opacity:.6; stroke:var(--paid-color); }
+  .map-bubble.activated{ fill:var(--activated); fill-opacity:.6; stroke:var(--activated); }
+  .map-bg, .map-hub, .map-bubble{ vector-effect: non-scaling-stroke; } /* outlines keep the same thickness when the map zooms */
+  .map-side a{ color:var(--ink); font-weight:600; text-decoration:underline; cursor:pointer; }
+  .map-label{ font-size:13px; font-weight:600; fill:var(--ink); pointer-events:none; paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+  .map-label.dim{ fill:var(--muted); font-weight:500; }
+  body.summary-mode .stat-export-btn{ display:none; }
+  .map-label .v{ font-weight:500; fill:var(--muted); font-size:12px; font-family:"IBM Plex Mono", ui-monospace, monospace; }
+</style>
+   <link rel="stylesheet" href="redesign.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="brand">
+      <div class="brand-text">
+        <h1>ALX Ethiopia's Recruitment Tracker Dashboard</h1>
+        <p>Enrollment, activation &amp; payment conversion across programs and countries</p>
+        <div id="lastUpdatedLine" style="margin-top:4px; font-size:11px; color:var(--muted);"></div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="view-toggle">
+        <button id="viewExecutiveBtn" type="button" class="active"><span class="dot"></span>Executive View</button>
+        <button id="viewAdminBtn" type="button"><span class="dot"></span>Admin Data Ops</button>
+      </div>
+      <button id="themeToggle" type="button" title="Switch theme">
+        <span id="themeIcon">🌙</span><span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="uploadCard" class="card" style="display:none">
+    <div class="section-head">
+      <h2>Upload weekly export</h2>
+      <span class="sub">The dashboard updates automatically the moment a file is selected — no processing button needed.</span>
+    </div>
+    <div class="dropzone" id="dropzone">
+      <div><strong>Drag &amp; drop your CSV here</strong>, or click to choose a file</div>
+      <div class="hint">Expects the Student Activity export format (Email, Program name, Course sequence number, etc.)</div>
+      <input type="file" id="fileInput" accept=".csv" style="display:none" />
+    </div>
+    <div id="fileStatus"><span class="spinner" id="spinner"></span><span id="fileStatusText">No file loaded yet.</span></div>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <span class="sub">Publishing downloads a summary file (counts only) and an encrypted learner file that only opens with the team passphrase.</span>
+      <button class="btn secondary" id="publishBtn">Publish summary</button>
+    </div>
+  </section>
+
+  <div id="dashboardBody">
+
+    <section class="card" id="snapshotsSection" style="display:none">
+      <div class="section-head">
+        <h2>Daily snapshots</h2>
+        <span class="sub">Pick a date to load its snapshot into the dashboard above. Pick 2 or more to also compare them day-over-day in the trend chart below.</span>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <select id="yearFilter" style="max-width:120px">
+          <option value="all">All years</option>
+        </select>
+        <select id="sprintFilter" style="max-width:220px">
+          <option value="all">All sprints</option>
+        </select>
+        <div class="date-dropdown" id="dateDropdown">
+          <button type="button" id="dateDropdownTrigger" class="date-dropdown-trigger">
+            <span id="dateDropdownLabel">Select dates…</span>
+            <span class="date-dropdown-caret">▾</span>
+          </button>
+          <div class="date-dropdown-panel" id="dateDropdownPanel" style="display:none"></div>
+        </div>
+      </div>
+      <div id="trendWrap" style="display:none; margin-top:16px;">
+        <div id="trendFilterNote" class="sub" style="display:none; margin-bottom:10px;"></div>
+        <div class="chart-box chart-box-md"><canvas id="trendChart"></canvas></div>
+        <div style="overflow-x:auto; margin-top:14px;">
+          <table id="trendTable">
+            <thead>
+              <tr><th>Date</th><th>Enrolled</th><th>Activated</th><th>Paid</th><th>Paid ÷ Enrolled</th><th>Activated ÷ Paid</th><th>Δ Enrolled</th><th>Δ Paid</th></tr>
+            </thead>
+            <tbody id="trendTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="filtersSection">
+      <div class="section-head">
+        <h2>Filters</h2>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <label class="filters-toggle" title="When off, your selections stay visible but stop affecting the page">
+            <input type="checkbox" id="filtersEnabledToggle" checked />
+            <span>Apply filters to page</span>
+          </label>
+          <button class="link-btn" id="clearFilters">Clear all filters</button>
+        </div>
+      </div>
+      <div class="filter-grid" id="filterGrid">
+        <div>
+          <div class="filter-label">Program</div>
+          <div class="chip-row" id="programChips"></div>
+        </div>
+        <div>
+          <div class="filter-label">Country <span style="font-weight:400; text-transform:none; color:var(--muted)">(select several to compare)</span></div>
+          <div class="chip-row" id="countryChips"></div>
+        </div>
+        <div id="moduleFilterBlock">
+          <div class="filter-label">Current module</div>
+          <select id="courseFilter"><option value="all">All modules</option></select>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div id="deltaModeBanner" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:8px; background:var(--activated-soft); color:var(--ink); font-size:12.5px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <span id="deltaModeBannerText"></span>
+        <button class="link-btn" id="deltaModeExitBtn" type="button">Show cumulative totals instead</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card accent">
+          <button class="stat-export-btn" data-metric="enrolled" title="Export enrolled learners (CSV)">⬇</button>
+          <div class="label" id="statEnrolledLabel">Enrolled learners</div>
+          <div class="value num" id="statEnrolled">0</div>
+          <div class="footnote" id="statEnrolledPct">matching current filters</div>
+        </div>
+        <div class="stat-card blue">
+          <button class="stat-export-btn" data-metric="activated" title="Export activated learners (CSV)">⬇</button>
+          <div class="label" id="statActivatedLabel">Activated</div>
+          <div class="value num" id="statActivated">0</div>
+          <div class="footnote" id="statActivatedPct">0% of enrolled</div>
+        </div>
+        <div class="stat-card accent">
+          <button class="stat-export-btn" data-metric="paid" title="Export paid learners (CSV)">⬇</button>
+          <div class="label" id="statPaidLabel">Paid</div>
+          <div class="value num" id="statPaid">0</div>
+          <div class="footnote" id="statPaidPct">0% of enrolled · 0% of activated</div>
+        </div>
+        <div class="stat-card blue">
+          <button class="stat-export-btn" data-metric="graduated" title="Export graduated learners (CSV)">⬇</button>
+          <div class="label" id="statGraduatedLabel">Graduated</div>
+          <div class="value num" id="statGraduated">0</div>
+          <div class="footnote" id="statGraduatedPct">0% of enrolled</div>
+        </div>
+        <div class="stat-card warn">
+          <button class="stat-export-btn" data-metric="multi" title="Export multi-program learners (CSV)">⬇</button>
+          <div class="label" id="statMultiLabel">Multi-program learners</div>
+          <div class="value num" id="statMulti">0</div>
+          <div class="footnote" id="statMultiPct">enrolled in 2+ programs</div>
+        </div>
+      </div>
+      <div class="sub" id="summaryNote" style="display:none; margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="barChartTitle">Enrolled vs. Activated vs. Paid, by country</h2>
+        <span class="sub" id="barChartCumulativeNote" style="display:none"></span>
+      </div>
+      <div class="chart-box chart-box-md"><canvas id="barChart"></canvas></div>
+      <div class="legend-note">
+        <span><span class="legend-dot" style="background:var(--track)"></span>Enrolled</span>
+        <span><span class="legend-dot" style="background:var(--activated)"></span>Activated</span>
+        <span><span class="legend-dot" style="background:var(--paid-color)"></span>Paid</span>
+      </div>
+      <div class="sub" id="barChartOtherNote" style="display:none; margin-top:8px"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="leaderboardTitle">Country leaderboard</h2>
+        <span class="sub" id="leaderboardCumulativeNote" style="display:none"></span>
+        <div class="sort-select">
+          Rank by
+          <select id="rankMetric">
+            <option value="enrolled">Enrolled</option>
+            <option value="paid">Paid</option>
+            <option value="convEnrolled">Paid ÷ Enrolled</option>
+            <option value="convActivated">Activated ÷ Paid</option>
+          </select>
+        </div>
+      </div>
+      <div class="country-board">
+        <div class="board-main">
+          <div id="scoreboard"></div>
+          <div class="sub" id="leaderboardOtherNote" style="display:none; margin-top:10px"></div>
+        </div>
+        <div class="map-block" id="mapBlock">
+          <div class="map-wrap"><svg id="countryMap" viewBox="0 0 520 712" role="img" aria-label="Map of Africa with the 8 countries highlighted. Bubble size follows the Rank by setting."></svg></div>
+          <div class="map-side" id="mapSide"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card gender-card">
+        <div class="section-head"><h2>Gender split</h2><span class="sub" id="genderCumulativeNote" style="display:none; flex-basis:100%"></span></div>
+        <div class="gender-flex">
+          <div class="chart-box chart-box-donut">
+            <canvas id="genderChart"></canvas>
+            <div class="donut-center">
+              <div class="donut-center-value num" id="genderCenterValue">0</div>
+              <div class="donut-center-label">Learners</div>
+            </div>
+          </div>
+          <div id="genderLegend" class="gender-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="directorySection">
+      <div class="section-head">
+        <h2>Learner directory</h2>
+        <span class="sub" id="directoryCount">0 learners</span>
+      </div>
+      <div class="table-toolbar">
+        <input type="text" id="searchBox" placeholder="Search email or name…" />
+        <select id="directoryCountryFilter" style="max-width:220px"><option value="all">All countries</option></select>
+        <button class="btn secondary" id="exportBtn">Export filtered list (CSV)</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th><th>Name</th><th>Gender</th><th>Country</th>
+              <th># Programs</th><th>Progress</th><th>Health status</th>
+              <th>Activated</th><th>Paid</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pagerInfo">—</span>
+        <div>
+          <button class="btn secondary" id="prevPage">← Prev</button>
+          <button class="btn secondary" id="nextPage">Next →</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="empty-state" id="emptyStateAdmin" style="display:none">
+    <h2>No data loaded yet</h2>
+    <div>Upload a Student Activity CSV export above to view it here. It stays in your browser until you publish its summary.</div>
+  </div>
+
+  <div class="empty-state" id="emptyStatePublic" style="display:none">
+    <h2>Dashboard not published yet</h2>
+    <div>An admin hasn't published a data snapshot for this dashboard yet. Check back soon.</div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <h3 id="modalTitle">Admin sign-in</h3>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="modalCancel">Cancel</button>
+      <button class="btn" id="modalConfirm">Sign in</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" style="display:none"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js" crossorigin="anonymous"></script>
+<script>
+(function(){
+  "use strict";
+
+  let learners = [];
+  let allPrograms = [];
+  let allCountries = [];
+  let allCourses = [];
+  const filters = { programs: new Set(), countries: new Set(), course: "all", search: "" };
+  let filtersEnabled = true;
+  let lastTotals = null;
+  let page = 1;
+  const PAGE_SIZE = 50;
+  let genderChartRef = null;
+  let barChartRef = null;
+  let trendChartRef = null;
+  let availableDates = [];
+  let selectedDates = new Set();
+  const snapshotsCache = new Map();
+  let currentFullDate = null;
+  const fullSnapshotCache = new Map();
+  let deltaModeActive = false;
+  let countryDeltaActive = false;
+  let renderGeneration = 0;             // bumped on every renderAll() call; used to discard a stale baseline fetch if the user moves on before it resolves
+  let lastScoreboardAgg = null;         // what the leaderboard is currently showing, so changing "Rank by" re-sorts THAT (net-new or all-time) instead of recomputing all-time
+  let lastScoreboardInteractive = true;
+  let bannerBaseText = "";             // the net-new banner's normal sentence (a 'refining' suffix is added/removed on top of it)
+  const pendingLearnerFetches = new Map(); // date -> in-flight download, so quick repeat clicks don't download the same snapshot twice
+  let periodView = null;                // set once the exact "new this period" lists are on screen: { baselineDate, lists:{enrolled,activated,paid,graduated,multi} }. The directory and card downloads use these lists.
+  let periodLoading = false;            // true while those lists are still being worked out
+  let lastTrendDates = null;
+  let lastTrendPayloads = null;
+  let theme = "light";
+  let viewMode = "empty";
+  let publishedAgg = null;
+  let isAdmin = false;
+  let summaryMode = false;               // true once published summary files are loaded
+  let lastUpdated = null;
+  let lastUpdatedSource = null;
+
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const fileStatus = document.getElementById("fileStatus");
+  const fileStatusText = document.getElementById("fileStatusText");
+  const spinner = document.getElementById("spinner");
+  const dashboardBody = document.getElementById("dashboardBody");
+  const emptyStateAdmin = document.getElementById("emptyStateAdmin");
+  const emptyStatePublic = document.getElementById("emptyStatePublic");
+  const uploadCard = document.getElementById("uploadCard");
+  const lastUpdatedLine = document.getElementById("lastUpdatedLine");
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  const viewExecutiveBtn = document.getElementById("viewExecutiveBtn");
+  const viewAdminBtn = document.getElementById("viewAdminBtn");
+
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function chartColors(){
+    return {
+      text: cssVar("--muted"), grid: cssVar("--border"), surface: cssVar("--surface"),
+      paid: cssVar("--paid-color"), activated: cssVar("--activated")
+    };
+  }
+
+  function setTheme(next){
+    theme = next;
+    document.documentElement.setAttribute("data-theme", theme);
+    themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+    if (viewMode === "full"){
+      renderAll(); // redraw in whatever mode is active (net-new or all-time) so the numbers don't change with the theme
+    } else if (viewMode === "summary" && summaryMode){
+      renderSummary();
+    } else if (viewMode === "summary" && publishedAgg){
+      renderGenderChart(new Map(Object.entries(publishedAgg.gender)));
+      renderBarChart(new Map(Object.entries(publishedAgg.byCountry)));
+    }
+    if (lastTrendDates && lastTrendPayloads) renderTrend(lastTrendDates, lastTrendPayloads);
+  }
+  themeToggle.addEventListener("click", () => setTheme(theme === "dark" ? "light" : "dark"));
+
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalCancel = document.getElementById("modalCancel");
+  const modalConfirm = document.getElementById("modalConfirm");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(msg, duration){
+    toastEl.textContent = msg;
+    toastEl.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, duration || 4500);
+  }
+  function closeModal(){ modalOverlay.style.display = "none"; modalCancel.onclick = null; }
+
+  function setLastUpdated(date, source){
+    lastUpdated = date;
+    lastUpdatedSource = source;
+    const label = source === "published" ? "Published" : "Loaded locally (not yet published)";
+    lastUpdatedLine.textContent = label + " · " + date.toLocaleString();
+  }
+  modalCancel.addEventListener("click", closeModal);
+  modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+
+  function updateEmptyState(){
+    const hasData = learners.length > 0 || viewMode === "summary";
+    emptyStateAdmin.style.display = (!hasData && isAdmin) ? "block" : "none";
+    emptyStatePublic.style.display = (!hasData && !isAdmin) ? "block" : "none";
+  }
+  function setAdmin(next){
+    isAdmin = next;
+    uploadCard.style.display = isAdmin ? "block" : "none";
+    viewExecutiveBtn.classList.toggle("active", !isAdmin);
+    viewAdminBtn.classList.toggle("active", isAdmin);
+    updateEmptyState();
+  }
+  viewExecutiveBtn.addEventListener("click", () => {
+    if (!isAdmin) return;
+    setAdmin(false);
+    const wasUnlocked = unlockedLearners.length > 0;
+    unlockedLearners = []; unlockedAsOf = null;
+    if (wasUnlocked && !learners.length){ renderAll(); showToast("Signed out — learner details are locked again."); return; }
+    if (learners.length){
+      // Drop the locally loaded CSV and go back to the published summary.
+      learners = []; periodView = null; viewMode = "empty";
+      fileStatus.classList.remove("ok");
+      fileStatusText.textContent = "No file loaded yet.";
+      fileInput.value = "";
+      loadSnapshotsIndex();
+      showToast("Switched to Executive View — showing the published data.");
+    } else {
+      showToast("Switched to Executive View.");
+    }
+  });
+  viewAdminBtn.addEventListener("click", () => {
+    if (!isAdmin) openTeamSignIn();
+  });
+
+  const CHUNK_TARGET_BYTES = 15 * 1024 * 1024;
+  let datePartsMap = new Map();
+
+  function noCacheUrl(url){
+    return url + (url.includes("?") ? "&" : "?") + "_=" + Date.now();
+  }
+
+  function todayDateString(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function downloadJSON(filename, obj){
+    const blob = new Blob([JSON.stringify(obj)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    return blob.size;
+  }
+  function downloadSequence(items, onDone){
+    let i = 0; let totalBytes = 0;
+    function next(){
+      if (i >= items.length){ onDone(totalBytes); return; }
+      const { filename, obj } = items[i++];
+      totalBytes += downloadJSON(filename, obj);
+      setTimeout(next, 350);
+    }
+    next();
+  }
+
+  // ---------------- Team sign-in: encrypted learner details ----------------
+  // The learner list is published only as learners.enc.json: gzip-compressed, then encrypted with
+  // AES-256-GCM using a key derived from the team passphrase (PBKDF2-SHA256). The passphrase is
+  // never stored in the page, the repo or the browser.
+  const LEARNER_FILE = "learners.enc.json";
+  const KDF_ITERATIONS = 600000;
+  const MIN_PASSPHRASE = 14;
+  let unlockedLearners = [];
+  let unlockedAsOf = null;
+
+  function bytesToB64(bytes){
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToBytes(str){
+    const bin = atob(str);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function streamBytes(bytes, transform){
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(transform)).arrayBuffer());
+  }
+  async function deriveKey(passphrase, salt, iterations){
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, base,
+      { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function encryptLearners(rows, passphrase, dateStr){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(passphrase, salt, KDF_ITERATIONS);
+    const packed = await streamBytes(new TextEncoder().encode(JSON.stringify(rows)), new CompressionStream("gzip"));
+    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, packed));
+    return { v: 1, date: dateStr, kdf: "PBKDF2-SHA256", iterations: KDF_ITERATIONS, cipher: "AES-256-GCM",
+             salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(sealed) };
+  }
+  async function decryptLearners(payload, passphrase){
+    const key = await deriveKey(passphrase, b64ToBytes(payload.salt), payload.iterations || KDF_ITERATIONS);
+    const packed = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(payload.iv) }, key, b64ToBytes(payload.data)));
+    return JSON.parse(new TextDecoder().decode(await streamBytes(packed, new DecompressionStream("gzip"))));
+  }
+  function fetchLearnerFile(){
+    return fetch(noCacheUrl(LEARNER_FILE), { cache: "no-store" }).then(res => res.ok ? res.json() : null).catch(() => null);
+  }
+
+  function openTeamSignIn(){
+    modalTitle.textContent = "Team sign-in";
+    document.getElementById("modalSubtitle").textContent = "Enter the team passphrase to unlock the learner directory and downloads.";
+    modalBody.innerHTML =
+      '<input type="password" id="modalPasswordInput" placeholder="Team passphrase" autocomplete="current-password" />' +
+      '<div class="modal-error" id="modalError"></div>' +
+      '<button type="button" class="link-btn" id="modalCsvOnly" style="padding:0">Skip — I only want to load a CSV</button>';
+    modalConfirm.textContent = "Unlock";
+    modalConfirm.disabled = false;
+    modalOverlay.style.display = "flex";
+    const input = document.getElementById("modalPasswordInput");
+    const errorEl = document.getElementById("modalError");
+    input.focus();
+    document.getElementById("modalCsvOnly").onclick = () => {
+      closeModal();
+      setAdmin(true);
+      showToast("Load a CSV to preview it. Nothing leaves your computer until you publish.");
+    };
+    async function attempt(){
+      if (!input.value) return;
+      modalConfirm.disabled = true;
+      errorEl.textContent = "Unlocking…";
+      try {
+        const payload = await fetchLearnerFile();
+        if (!payload){ errorEl.textContent = "⚠ No learner file has been published yet."; return; }
+        let rows;
+        try { rows = await decryptLearners(payload, input.value); }
+        catch (e){ errorEl.textContent = "⚠ That passphrase doesn't match."; input.value = ""; input.focus(); return; }
+        unlockedLearners = rows;
+        unlockedAsOf = payload.date || null;
+        closeModal();
+        setAdmin(true);
+        page = 1;
+        renderAll();
+        showToast("Unlocked " + rows.length.toLocaleString() + " learner records" + (unlockedAsOf ? " (as of " + unlockedAsOf + ")" : "") + ".");
+      } finally {
+        modalConfirm.disabled = false;
+      }
+    }
+    input.addEventListener("keydown", e => { if (e.key === "Enter") attempt(); });
+    modalConfirm.onclick = attempt;
+  }
+
+  // Asks for the team passphrase before publishing. Unless "new passphrase" is ticked, it must open the
+  // learner file that is already published, so nobody locks the team out with a typo.
+  function askPublishPassphrase(){
+    return new Promise(resolve => {
+      modalTitle.textContent = "Encrypt learner details";
+      document.getElementById("modalSubtitle").textContent = "The learner file is encrypted with the team passphrase. Use at least " + MIN_PASSPHRASE + " characters — a few random words works well.";
+      modalBody.innerHTML =
+        '<input type="password" id="pubPass1" placeholder="Team passphrase" autocomplete="new-password" />' +
+        '<input type="password" id="pubPass2" placeholder="Type it again" autocomplete="new-password" />' +
+        '<label style="display:flex; gap:7px; align-items:center; font-size:12.5px; color:var(--muted); margin:6px 0"><input type="checkbox" id="pubNewPass" style="width:auto; margin:0" /> This is a new passphrase (replaces the current one)</label>' +
+        '<div class="modal-error" id="modalError"></div>';
+      modalConfirm.textContent = "Encrypt & publish";
+      modalConfirm.disabled = false;
+      modalOverlay.style.display = "flex";
+      const p1 = document.getElementById("pubPass1"), p2 = document.getElementById("pubPass2");
+      const errorEl = document.getElementById("modalError");
+      p1.focus();
+      async function attempt(){
+        if (p1.value.length < MIN_PASSPHRASE){ errorEl.textContent = "⚠ Use at least " + MIN_PASSPHRASE + " characters."; return; }
+        if (p1.value !== p2.value){ errorEl.textContent = "⚠ The two entries don't match."; return; }
+        if (!document.getElementById("pubNewPass").checked){
+          modalConfirm.disabled = true;
+          errorEl.textContent = "Checking against the current learner file…";
+          const current = await fetchLearnerFile();
+          if (current){
+            try { await decryptLearners(current, p1.value); }
+            catch (e){
+              modalConfirm.disabled = false;
+              errorEl.textContent = "⚠ This isn't the current team passphrase. To change it, tick 'This is a new passphrase'.";
+              return;
+            }
+          }
+        }
+        closeModal();
+        resolve(p1.value);
+      }
+      [p1, p2].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") attempt(); }));
+      modalConfirm.onclick = attempt;
+      modalCancel.onclick = () => { closeModal(); resolve(null); };
+    });
+  }
+
+  // Builds the published summary: counts only, never names, emails or other learner-level fields.
+  function computePublishedAgg(rows, dateStr, publishedAt){
+    const blank = () => ({ enrolled:0, activated:0, paid:0, graduated:0 });
+    const add = (b, L) => { b.enrolled++; if (L.activated) b.activated++; if (L.paid) b.paid++; if (L.graduated) b.graduated++; };
+    const get = (obj, key, make) => obj[key] || (obj[key] = make());
+    const byRegion = {}, countryDetail = {}, byCountryProgram = {}, byCountryGender = {}, byRegionProgram = {};
+    rows.forEach(L => {
+      const region = L.region || "n/a", gender = L.gender || "n/a";
+      add(get(byRegion, region, blank), L);
+      const d = get(countryDetail, L.country, () => Object.assign(blank(), { multi:0 }));
+      add(d, L); if (L.multi) d.multi++;
+      add(get(get(byCountryGender, L.country, () => ({})), gender, blank), L);
+      L.programs.forEach(p => {
+        add(get(get(byCountryProgram, L.country, () => ({})), p.program, blank), L);
+        add(get(get(byRegionProgram, region, () => ({})), p.program, blank), L);
+      });
+    });
+    return {
+      date: dateStr, publishedAt: publishedAt.toISOString(),
+      totals: computeTotals(rows),
+      gender: Object.fromEntries(computeGenderCounts(rows)),
+      byCountry: Object.fromEntries(computeCountryAgg(rows)),
+      byProgram: Object.fromEntries(computeProgramAgg(rows)),
+      byRegion, countryDetail, byCountryProgram, byCountryGender, byRegionProgram
+    };
+  }
+
+  document.getElementById("publishBtn").addEventListener("click", async () => {
+    if (!learners.length){
+      showToast("Load a CSV first, then publish its summary.");
+      return;
+    }
+    const passphrase = await askPublishPassphrase();
+    if (!passphrase) return;
+    const publishedAt = new Date();
+    const dateStr = todayDateString();
+    const files = [{ filename: "agg-" + dateStr + ".json", obj: computePublishedAgg(learners, dateStr, publishedAt) }];
+    showToast("Encrypting learner details…", 20000);
+    try {
+      files.push({ filename: LEARNER_FILE, obj: await encryptLearners(learners, passphrase, dateStr) });
+    } catch (e){
+      showToast("Couldn't encrypt the learner file (" + e + "). Nothing was downloaded.");
+      return;
+    }
+
+    fetch(noCacheUrl("snapshots-index.json"), { cache: "no-store" })
+      .then(res => res.ok ? res.json() : { dates: [] })
+      .catch(() => ({ dates: [] }))
+      .then(indexPayload => {
+        const dates = new Set((Array.isArray(indexPayload.dates) ? indexPayload.dates : [])
+          .map(d => typeof d === "string" ? d : d.date));
+        dates.add(dateStr);
+        files.push({ filename: "snapshots-index.json", obj: { dates: [...dates].sort() } });
+
+        downloadSequence(files, () => {
+          setLastUpdated(publishedAt, "published");
+          showToast(
+            "Downloaded 3 files: agg-" + dateStr + ".json, snapshots-index.json and " + LEARNER_FILE + ". " +
+            "Upload all 3 to the repo (the last two replace the old ones). The learner file only opens with the team passphrase.",
+            12000
+          );
+        });
+      });
+  });
+
+  function loadAgg(date){
+    if (snapshotsCache.has(date)) return Promise.resolve(snapshotsCache.get(date));
+    return fetch(noCacheUrl("agg-" + date + ".json"), { cache: "no-store" })
+      .then(res => { if (!res.ok) throw new Error("missing " + date); return res.json(); })
+      .then(payload => { snapshotsCache.set(date, payload); return payload; });
+  }
+
+  let selectedYear = "all";
+  let selectedSprint = "all";
+  function getSprintInfo(dateStr){
+    const [year, month] = dateStr.split("-").map(Number);
+    let sprintNum, range;
+    if (month <= 4){ sprintNum = 1; range = "Jan–Apr"; }
+    else if (month <= 8){ sprintNum = 2; range = "May–Aug"; }
+    else { sprintNum = 3; range = "Sep–Dec"; }
+    const shortLabel = "Sprint " + sprintNum + ": " + range;
+    const longLabel = year + " · " + shortLabel;
+    return { year, sprintNum, key: year + "-S" + sprintNum, shortLabel, longLabel };
+  }
+  function buildYearOptions(){
+    const sel = document.getElementById("yearFilter");
+    const years = new Set();
+    availableDates.forEach(d => years.add(getSprintInfo(d).year));
+    const sortedYears = [...years].sort();
+    const prevValue = sel.value;
+    sel.innerHTML = '<option value="all">All years</option>';
+    sortedYears.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y; opt.textContent = y;
+      sel.appendChild(opt);
+    });
+    if (sortedYears.map(String).includes(prevValue)) sel.value = prevValue;
+  }
+  function buildSprintOptions(){
+    const sel = document.getElementById("sprintFilter");
+    const seen = new Map();
+    availableDates.forEach(d => {
+      const s = getSprintInfo(d);
+      if (selectedYear !== "all" && String(s.year) !== String(selectedYear)) return;
+      seen.set(s.key, selectedYear === "all" ? s.longLabel : s.shortLabel);
+    });
+    const keys = [...seen.keys()].sort();
+    const prevValue = sel.value;
+    sel.innerHTML = '<option value="all">All sprints</option>';
+    keys.forEach(key => {
+      const opt = document.createElement("option");
+      opt.value = key; opt.textContent = seen.get(key);
+      sel.appendChild(opt);
+    });
+    if (keys.includes(prevValue)) sel.value = prevValue;
+    else sel.value = "all";
+  }
+  function getScopeStartDate(){
+    if (selectedSprint !== "all"){
+      const [yearPart, sKey] = selectedSprint.split("-S");
+      const sprintNum = parseInt(sKey, 10);
+      const startMonth = sprintNum === 1 ? "01" : sprintNum === 2 ? "05" : "09";
+      return yearPart + "-" + startMonth + "-01";
+    }
+    if (selectedYear !== "all") return selectedYear + "-01-01";
+    return null;
+  }
+  function getBaselineDate(focusDate){
+    const sortedSelected = [...selectedDates].sort();
+    if (sortedSelected.length > 1){
+      const earliest = sortedSelected[0];
+      return earliest !== focusDate ? earliest : null;
+    }
+    const scopeStart = getScopeStartDate();
+    if (!scopeStart) return null;
+    const before = availableDates.filter(d => d < scopeStart);
+    return before.length ? before[before.length - 1] : null;
+  }
+  function fmtSigned(n){
+    return n.toLocaleString();
+  }
+  function hasOwn(obj, key){
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  document.getElementById("yearFilter").addEventListener("change", (e) => {
+    selectedYear = e.target.value;
+    selectedSprint = "all";
+    const inScope = availableDates.filter(d => selectedYear === "all" || String(getSprintInfo(d).year) === String(selectedYear));
+    selectedDates = new Set([...selectedDates].filter(d => inScope.includes(d)));
+    if (!selectedDates.size && inScope.length) selectedDates = new Set([inScope[inScope.length-1]]);
+    buildDateChips();
+    loadAndRenderSelectedDates();
+  });
+  document.getElementById("sprintFilter").addEventListener("change", (e) => {
+    selectedSprint = e.target.value;
+    const inScope = availableDates.filter(d => {
+      const s = getSprintInfo(d);
+      if (selectedYear !== "all" && String(s.year) !== String(selectedYear)) return false;
+      return selectedSprint === "all" || s.key === selectedSprint;
+    });
+    selectedDates = new Set([...selectedDates].filter(d => inScope.includes(d)));
+    if (!selectedDates.size && inScope.length) selectedDates = new Set([inScope[inScope.length-1]]);
+    buildDateChips();
+    loadAndRenderSelectedDates();
+  });
+
+  document.addEventListener("click", (e) => {
+    const panel = document.getElementById("dateDropdownPanel");
+    if (panel && !document.getElementById("dateDropdown").contains(e.target)) panel.style.display = "none";
+  });
+
+  function buildDateChips(){
+    buildYearOptions();
+    buildSprintOptions();
+    const trigger = document.getElementById("dateDropdownTrigger");
+    const panel = document.getElementById("dateDropdownPanel");
+    const visibleDates = availableDates.filter(d => {
+      const s = getSprintInfo(d);
+      if (selectedYear !== "all" && String(s.year) !== String(selectedYear)) return false;
+      if (selectedSprint !== "all" && s.key !== selectedSprint) return false;
+      return true;
+    });
+    const latestOverall = availableDates[availableDates.length - 1];
+
+    panel.innerHTML = "";
+
+    if (!visibleDates.length){
+      panel.innerHTML = '<div style="padding:10px 8px; font-size:12.5px; color:var(--muted);">No published dates in this selection yet.</div>';
+      document.getElementById("snapshotsSection").style.display = "block";
+      return;
+    }
+
+    const allRow = document.createElement("label");
+    allRow.className = "date-dropdown-row date-dropdown-all";
+    const scopeLabel = (selectedYear !== "all" || selectedSprint !== "all") ? " in selection" : "";
+    allRow.innerHTML = '<input type="checkbox" id="dateSelectAll" /><span>Select all'+scopeLabel+'</span>';
+    panel.appendChild(allRow);
+    const hint = document.createElement("div");
+    hint.style.cssText = "padding:4px 8px 8px; font-size:11px; color:var(--muted);";
+    hint.textContent = "Click a date to switch to it. Use the checkbox to add it for comparison.";
+    panel.appendChild(hint);
+    const divider = document.createElement("div");
+    divider.className = "date-dropdown-divider";
+    panel.appendChild(divider);
+
+    [...visibleDates].reverse().forEach(date => {
+      const row = document.createElement("label");
+      row.className = "date-dropdown-row" + (date === latestOverall ? " latest" : "");
+      row.dataset.date = date;
+      row.innerHTML =
+        '<input type="checkbox" data-date="' + date + '" ' + (selectedDates.has(date) ? "checked" : "") + ' />' +
+        '<span>' + escapeHtml(date) + '</span>' +
+        (date === latestOverall ? '<span class="date-dropdown-tag">Latest</span>' : '');
+      panel.appendChild(row);
+    });
+
+    function updateSelectAllState(){
+      const allCb = document.getElementById("dateSelectAll");
+      const selectedInView = visibleDates.filter(d => selectedDates.has(d)).length;
+      allCb.checked = selectedInView === visibleDates.length;
+      allCb.indeterminate = selectedInView > 0 && selectedInView < visibleDates.length;
+    }
+
+    panel.querySelectorAll(".date-dropdown-row[data-date]").forEach(row => {
+      const date = row.dataset.date;
+      const checkbox = row.querySelector("input[data-date]");
+
+      checkbox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.currentTarget.checked){
+          selectedDates.add(date);
+        } else if (selectedDates.size > 1){
+          selectedDates.delete(date);
+        } else {
+          e.currentTarget.checked = true;
+        }
+        updateSelectAllState();
+        updateDateDropdownLabel();
+        loadAndRenderSelectedDates();
+      });
+
+      row.addEventListener("click", (e) => {
+        if (e.target === checkbox) return;
+        e.preventDefault();
+        selectedDates = new Set([date]);
+        panel.querySelectorAll("input[data-date]").forEach(cb => { cb.checked = (cb.dataset.date === date); });
+        updateSelectAllState();
+        updateDateDropdownLabel();
+        loadAndRenderSelectedDates();
+      });
+    });
+
+    document.getElementById("dateSelectAll").addEventListener("change", (e) => {
+      if (e.target.checked){
+        visibleDates.forEach(d => selectedDates.add(d));
+      } else {
+        visibleDates.forEach(d => { if (selectedDates.size > 1) selectedDates.delete(d); });
+        if (!selectedDates.size) selectedDates.add(latestOverall);
+      }
+      panel.querySelectorAll("input[data-date]").forEach(cb => { cb.checked = selectedDates.has(cb.dataset.date); });
+      updateSelectAllState();
+      updateDateDropdownLabel();
+      loadAndRenderSelectedDates();
+    });
+
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    };
+
+    updateSelectAllState();
+    updateDateDropdownLabel();
+    document.getElementById("snapshotsSection").style.display = "block";
+  }
+
+  function updateDateDropdownLabel(){
+    const label = document.getElementById("dateDropdownLabel");
+    const sorted = [...selectedDates].sort();
+    label.textContent = sorted.length === 1 ? sorted[0]
+      : sorted.length === availableDates.length ? "All " + sorted.length + " dates"
+      : sorted.length + " dates selected";
+  }
+
+  function loadAndRenderSelectedDates(){
+    const dates = [...selectedDates].sort();
+    const focusDate = dates[dates.length - 1];
+
+    if (!learners.length) renderSummary();
+
+    Promise.all(dates.map(loadAgg)).then(payloads => {
+      if (payloads.length > 1){
+        lastTrendDates = dates; lastTrendPayloads = payloads;
+        renderTrend(dates, payloads);
+        document.getElementById("trendWrap").style.display = "block";
+      } else {
+        lastTrendDates = null; lastTrendPayloads = null;
+        document.getElementById("trendWrap").style.display = "none";
+      }
+    }).catch(() => {
+      showToast("Couldn't load one of the selected snapshot dates.");
+    });
+  }
+
+  function filteredTrendTotals(payload){
+    return { totals: aggView(payload).totals, limited: false };
+  }
+
+  function refreshTrendIfVisible(){
+    if (lastTrendDates && lastTrendPayloads) renderTrend(lastTrendDates, lastTrendPayloads);
+  }
+
+  function renderTrend(dates, payloads){
+    const filtered = payloads.map(filteredTrendTotals);
+    const totalsList = filtered.map(f => f.totals);
+    const anyLimited = filtered.some(f => f.limited);
+
+    const noteEl = document.getElementById("trendFilterNote");
+    if (filters.countries.size || filters.programs.size){
+      let msg = "Reflecting your Program/Country filters where possible.";
+      if (filters.countries.size && filters.programs.size) msg = "Filtered to: " + [...filters.programs].join(", ") + " in " + [...filters.countries].join(", ") + ".";
+      else if (filters.countries.size) msg = "Filtered to: " + [...filters.countries].join(", ") + ".";
+      else if (filters.programs.size) msg = "Filtered to: " + [...filters.programs].join(", ") + ".";
+      if (anyLimited) msg += " Some older dates were published before this filter data existed, so they show unfiltered totals.";
+      noteEl.textContent = msg;
+      noteEl.style.display = "block";
+    } else {
+      noteEl.style.display = "none";
+    }
+
+    const c = chartColors();
+    if (trendChartRef) trendChartRef.destroy();
+    trendChartRef = new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: dates,
+        datasets: [
+          { label:"Enrolled", data: totalsList.map(t=>t.enrolled), borderColor: c.text, backgroundColor: c.text, tension:0.25 },
+          { label:"Activated", data: totalsList.map(t=>t.activated), borderColor: c.activated, backgroundColor: c.activated, tension:0.25 },
+          { label:"Paid", data: totalsList.map(t=>t.paid), borderColor: c.paid, backgroundColor: c.paid, tension:0.25 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position:"bottom", labels:{ color:c.text, font:{size:11.5}, boxWidth:10 } } },
+        scales: {
+          x: { ticks:{ color:c.text, font:{size:11} }, grid:{ color:c.grid } },
+          y: { beginAtZero:true, ticks:{ color:c.text }, grid:{ color:c.grid } }
+        }
+      }
+    });
+
+    const fmtDelta = (v) => v===null ? "—" : (v>0 ? "+"+v.toLocaleString() : v.toLocaleString());
+    const tbody = document.getElementById("trendTableBody");
+    tbody.innerHTML = "";
+    totalsList.forEach((t, i) => {
+      const prev = i>0 ? totalsList[i-1] : null;
+      const deltaEnrolled = prev ? t.enrolled - prev.enrolled : null;
+      const deltaPaid = prev ? t.paid - prev.paid : null;
+      const convE = t.enrolled ? (t.paid/t.enrolled*100).toFixed(1) : "0.0";
+      const convA = t.paid ? (t.activated/t.paid*100).toFixed(1) : "0.0";
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>"+escapeHtml(dates[i])+"</td>" +
+        "<td>"+t.enrolled.toLocaleString()+"</td>" +
+        "<td>"+t.activated.toLocaleString()+"</td>" +
+        "<td>"+t.paid.toLocaleString()+"</td>" +
+        "<td>"+convE+"%</td>" +
+        "<td>"+convA+"%</td>" +
+        "<td>"+fmtDelta(deltaEnrolled)+"</td>" +
+        "<td>"+fmtDelta(deltaPaid)+"</td>";
+      tbody.appendChild(tr);
+    });
+  }
+
+  function loadSnapshotsIndex(){
+    fetch(noCacheUrl("snapshots-index.json"), { cache: "no-store" })
+      .then(res => { if (!res.ok) throw new Error("no index"); return res.json(); })
+      .then(indexPayload => {
+        if (!indexPayload || !Array.isArray(indexPayload.dates) || !indexPayload.dates.length) throw new Error("empty index");
+        const entries = indexPayload.dates.map(d => typeof d === "string" ? { date: d, parts: 1 } : d);
+        entries.sort((a,b) => a.date < b.date ? -1 : 1);
+        availableDates = entries.map(e => e.date);
+        summaryMode = true;
+        selectedDates = new Set([availableDates[availableDates.length-1]]);
+        buildDateChips();
+        loadAndRenderSelectedDates();
+      })
+      .catch(() => tryLoadLegacySnapshot());
+  }
+
+  function tryLoadLegacySnapshot(){
+    fetch(noCacheUrl("data.json"), { cache: "no-store" })
+      .then(res => { if (!res.ok) throw new Error("no snapshot"); return res.json(); })
+      .then(payload => {
+        if (!payload || !payload.totals || !payload.byCountry) return;
+        const publishedDate = payload.publishedAt ? new Date(payload.publishedAt) : new Date();
+        setLastUpdated(publishedDate, "published");
+        document.getElementById("snapshotsSection").style.display = "none";
+        renderPublicSummary(payload);
+      })
+      .catch(() => { });
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+  dropzone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropzone.classList.remove("drag");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", e => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file){
+    fileStatus.classList.remove("ok");
+    spinner.classList.add("show");
+    fileStatusText.textContent = "Reading " + file.name + " …";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const reader = new FileReader();
+      reader.onload = function(e){
+        let parsed;
+        try {
+          parsed = Papa.parse(e.target.result, { header: true, skipEmptyLines: true });
+        } catch (err){
+          spinner.classList.remove("show");
+          fileStatusText.textContent = "Could not parse that file: " + err;
+          return;
+        }
+        if (parsed.errors && parsed.errors.length){
+          console.warn("CSV parse warnings:", parsed.errors.slice(0,5));
+        }
+        fileStatusText.textContent = "Aggregating " + parsed.data.length.toLocaleString() + " rows…";
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          filters.programs.clear(); filters.countries.clear(); filters.course = "all"; filters.search = "";
+          document.getElementById("searchBox").value = "";
+          document.getElementById("courseFilter").value = "all";
+          document.getElementById("directoryCountryFilter").value = "all";
+          page = 1;
+
+          aggregate(parsed.data);
+          spinner.classList.remove("show");
+          fileStatus.classList.add("ok");
+          fileStatusText.textContent = "Loaded " + file.name + " · " + parsed.data.length.toLocaleString() + " rows · " + learners.length.toLocaleString() + " unique learners";
+          setLastUpdated(new Date(), "local");
+          document.getElementById("snapshotsSection").style.display = "none";
+          renderAll(true);
+        }));
+      };
+      reader.onerror = function(){
+        spinner.classList.remove("show");
+        fileStatusText.textContent = "Could not read that file from disk.";
+      };
+      reader.readAsText(file);
+    }));
+  }
+
+  const HUB_COUNTRIES = ["Nigeria","Kenya","Ghana","Ethiopia","South Africa","Egypt","Rwanda","Morocco"];
+  function normalizeCountry(raw){
+    const c = (raw || "").trim();
+    return HUB_COUNTRIES.includes(c) ? c : "Other";
+  }
+  const HUB_PROGRAMS = [
+    "Data Analytics", "Data Science", "AI Career Essentials", "Virtual Assistant",
+    "Freelancer Academy", "Content Creation", "Founder Academy", "Graphic Design"
+  ];
+  function normalizeProgram(raw){
+    const p = (raw || "").trim();
+    return HUB_PROGRAMS.includes(p) ? p : "Other";
+  }
+
+  function aggregate(rows){
+    const map = new Map();
+
+    for (const row of rows){
+      const email = (row["Email"] || "").trim().toLowerCase();
+      if (!email) continue;
+
+      let L = map.get(email);
+      if (!L){
+        L = {
+          email: email,
+          first: row["First name"] || "",
+          last: row["Last name"] || "",
+          gender: row["Gender"] || "n/a",
+          country: normalizeCountry(row["Country of residence"]),
+          region: row["Regions"] || "n/a",
+          activated: false,
+          paid: false,
+          graduated: false,
+          programs: new Map()
+        };
+        map.set(email, L);
+      }
+      if (row["Is enrollment activated"] === "Yes" || row["Is program activated"] === "Yes") L.activated = true;
+      if (row["Payment plan status"] === "ACTIVE") L.paid = true;
+      if (row["Learner health classification status"] === "Graduated" || row["Is program graduated"] === "Yes") L.graduated = true;
+
+      const program = normalizeProgram(row["Program name"]);
+      const courseName = row["Course name"] || "n/a";
+      const seqRaw = row["Course sequence number"];
+      const seq = (seqRaw === "" || seqRaw === undefined || seqRaw === null) ? -1 : parseInt(seqRaw, 10);
+      const status = row["Course status (LMS)"] || "n/a";
+      const health = row["Learner health classification status"] || "n/a";
+
+      if (courseName !== "n/a" && !isNaN(seq)){
+        const existing = L.programs.get(program);
+        if (!existing || seq > existing.seq){
+          L.programs.set(program, { seq: seq, name: courseName, status: status, health: health });
+        }
+      } else if (!L.programs.has(program)){
+        L.programs.set(program, { seq: -1, name: "n/a", status: "n/a", health: health });
+      }
+    }
+
+    learners = [];
+    for (const L of map.values()){
+      const progArr = [];
+      for (const [name, info] of L.programs.entries()){
+        progArr.push({ program: name, course: info.name, status: info.status, health: info.health });
+      }
+      const realProgramCount = progArr.filter(p => p.program !== "Other").length;
+      learners.push({
+        email: L.email, first: L.first, last: L.last, gender: L.gender,
+        country: L.country, region: L.region,
+        activated: L.activated, paid: L.paid, graduated: L.graduated,
+        programs: progArr, multi: realProgramCount > 1
+      });
+    }
+
+    finalizeLearnersData();
+  }
+
+  function finalizeLearnersData(){
+    const progCount = new Map();
+    const countryCount = new Map();
+    const courseSet = new Set();
+    for (const L of learners){
+      for (const p of L.programs){
+        progCount.set(p.program, (progCount.get(p.program)||0)+1);
+        if (p.course !== "n/a") courseSet.add(p.program + " — " + p.course);
+      }
+      countryCount.set(L.country, (countryCount.get(L.country)||0)+1);
+    }
+    allPrograms = [...progCount.keys()].filter(p => p !== "Other").sort((a,b)=>progCount.get(b)-progCount.get(a));
+    allCountries = [...countryCount.keys()].filter(c => c !== "Other").sort((a,b)=>countryCount.get(b)-countryCount.get(a));
+    allCourses = [...courseSet].sort();
+
+    buildFilterUI();
+  }
+
+  function buildFilterUI(){
+    // Loading another date rebuilds every chip. Drop any saved selection that no longer has a chip
+    // (e.g. a program that didn't exist yet on an older date) so nothing filters invisibly.
+    [...filters.programs].forEach(p => { if (!allPrograms.includes(p)) filters.programs.delete(p); });
+    [...filters.countries].forEach(c => { if (!allCountries.includes(c)) filters.countries.delete(c); });
+
+    const progWrap = document.getElementById("programChips");
+    progWrap.innerHTML = "";
+    allPrograms.forEach(p => progWrap.appendChild(makeChip(p, "programs")));
+
+    const countryWrap = document.getElementById("countryChips");
+    countryWrap.innerHTML = "";
+    allCountries.forEach(c => countryWrap.appendChild(makeChip(c, "countries")));
+
+    const courseSelect = document.getElementById("courseFilter");
+    courseSelect.innerHTML = '<option value="all">All modules</option>';
+    allCourses.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      courseSelect.appendChild(opt);
+    });
+    courseSelect.value = allCourses.includes(filters.course) ? filters.course : "all";
+    filters.course = courseSelect.value;
+    const hasModules = allCourses.length > 0;
+    document.getElementById("moduleFilterBlock").style.display = hasModules ? "block" : "none";
+    document.getElementById("filterGrid").classList.toggle("no-module", !hasModules);
+    if (!hasModules) filters.course = "all";
+
+    const dirCountrySelect = document.getElementById("directoryCountryFilter");
+    dirCountrySelect.innerHTML = '<option value="all">All countries</option>';
+    allCountries.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      dirCountrySelect.appendChild(opt);
+    });
+    syncCountryDropdown();
+  }
+
+  function syncCountryDropdown(){
+    const dirCountrySelect = document.getElementById("directoryCountryFilter");
+    if (!dirCountrySelect) return;
+    dirCountrySelect.value = filters.countries.size === 1 ? [...filters.countries][0] : "all";
+  }
+
+  function makeChip(label, setName){
+    const el = document.createElement("div");
+    el.className = "chip";
+    el.textContent = label;
+    if (filters[setName].has(label)) el.classList.add("active"); // chips are rebuilt on every snapshot load - keep the highlight
+    el.addEventListener("click", () => {
+      const set = filters[setName];
+      if (set.has(label)) set.delete(label); else set.add(label);
+      el.classList.toggle("active");
+      if (setName === "countries") syncCountryDropdown();
+      page = 1;
+      renderAll();
+      refreshTrendIfVisible();
+    });
+    return el;
+  }
+
+  document.getElementById("courseFilter").addEventListener("change", e => {
+    filters.course = e.target.value; page = 1; renderAll();
+  });
+  document.getElementById("directoryCountryFilter").addEventListener("change", e => {
+    filters.countries.clear();
+    if (e.target.value !== "all") filters.countries.add(e.target.value);
+    document.querySelectorAll("#countryChips .chip").forEach(chip => {
+      chip.classList.toggle("active", filters.countries.has(chip.textContent));
+    });
+    page = 1; renderAll();
+    refreshTrendIfVisible();
+  });
+  document.getElementById("searchBox").addEventListener("input", e => {
+    filters.search = e.target.value.trim().toLowerCase(); page = 1; renderTable();
+  });
+  document.getElementById("clearFilters").addEventListener("click", () => {
+    filters.programs.clear(); filters.countries.clear(); filters.course = "all"; filters.search = "";
+    document.getElementById("searchBox").value = "";
+    document.getElementById("courseFilter").value = "all";
+    document.getElementById("directoryCountryFilter").value = "all";
+    document.querySelectorAll(".chip.active").forEach(c => c.classList.remove("active"));
+    page = 1; renderAll();
+    refreshTrendIfVisible();
+  });
+
+  document.getElementById("filtersEnabledToggle").addEventListener("change", (e) => {
+    filtersEnabled = e.target.checked;
+    document.querySelector(".filters-toggle").classList.toggle("is-off", !filtersEnabled);
+    page = 1; renderAll();
+    refreshTrendIfVisible();
+    showToast(filtersEnabled ? "Filters are back on." : "Filters paused — your selections stay visible but the page shows unfiltered data.");
+  });
+
+  document.getElementById("rankMetric").addEventListener("change", () => {
+    if (lastScoreboardAgg) renderScoreboard(lastScoreboardAgg, lastScoreboardInteractive); // re-sort what is on screen (net-new stays net-new)
+  });
+
+  document.getElementById("prevPage").addEventListener("click", () => { if (page>1){ page--; renderTable(); }});
+  document.getElementById("nextPage").addEventListener("click", () => { page++; renderTable(); });
+
+  function learnersToCsv(rows){
+    const header = ["Email","First name","Last name","Gender","Country","# Programs","Programs","Progress","Health status","Activated","Paid"];
+    const lines = [header.join(",")];
+    rows.forEach(L => {
+      const progs = L.programs.map(p=>p.program).join(" | ");
+      const mods = L.programs.map(p=>p.program+": "+p.course+" ("+p.status+")").join(" | ");
+      const healths = L.programs.map(p=>p.program+": "+p.health).join(" | ");
+      const cells = [L.email, L.first, L.last, L.gender, L.country, L.programs.length, progs, mods, healths, L.activated?"Yes":"No", L.paid?"Yes":"No"];
+      lines.push(cells.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(","));
+    });
+    return lines.join("\n");
+  }
+  function downloadCsvBlob(csvText, filename){
+    const blob = new Blob([csvText], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    if (!learners.length && !unlockedLearners.length){ showToast("Sign in through Admin Data Ops to download learner lists."); return; }
+    const rows = periodView ? periodView.lists.enrolled : getFiltered();
+    downloadCsvBlob(learnersToCsv(rows), periodView ? "learner_new_since_" + periodView.baselineDate + "_export.csv" : "learner_outreach_export.csv");
+  });
+
+  const STAT_METRIC_FILTERS = {
+    enrolled: rows => rows,
+    activated: rows => rows.filter(r => r.activated),
+    paid: rows => rows.filter(r => r.paid),
+    graduated: rows => rows.filter(r => r.graduated),
+    multi: rows => rows.filter(r => r.multi)
+  };
+  document.querySelectorAll(".stat-export-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!learners.length && !unlockedLearners.length){
+        showToast("Sign in through Admin Data Ops to download learner lists.");
+        return;
+      }
+      const metric = btn.dataset.metric;
+      const rows = periodView ? periodView.lists[metric] : STAT_METRIC_FILTERS[metric](getFiltered()); // in a period view the download is exactly the people on the card
+      if (!rows.length){
+        showToast("No " + metric + " learners match the current filters.");
+        return;
+      }
+      downloadCsvBlob(learnersToCsv(rows), "learners_" + metric + (periodView ? "_since_" + periodView.baselineDate : "") + "_" + todayDateString() + ".csv");
+      showToast("Downloaded " + rows.length.toLocaleString() + " " + metric + " learner" + (rows.length===1?"":"s") + " (CSV)" +
+        (!learners.length && deltaModeActive ? " — everyone matching your filters as of " + unlockedAsOf + ", not only new this period." : "."));
+    });
+  });
+
+  function getFiltered(){
+    const source = learners.length ? learners : unlockedLearners;
+    if (!filtersEnabled) return source;
+    return source.filter(L => {
+      if (filters.programs.size && !L.programs.some(p => filters.programs.has(p.program))) return false;
+      if (filters.countries.size && !filters.countries.has(L.country)) return false;
+      if (filters.course !== "all"){
+        const match = L.programs.some(p => (p.program + " — " + p.course) === filters.course);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }
+  function getFilteredWithSearch(){
+    let rows = periodView ? periodView.lists.enrolled : getFiltered(); // in a period view the directory lists the people counted in the Enrolled card
+    if (filters.search){
+      rows = rows.filter(L =>
+        L.email.includes(filters.search) ||
+        (L.first + " " + L.last).toLowerCase().includes(filters.search)
+      );
+    }
+    return rows;
+  }
+
+  // The cards and gender split count everyone; the country chart and leaderboard only list the 8 hub
+  // countries. This says how many learners sit outside them so the totals reconcile.
+  function setOtherCountryNotes(count){
+    const text = count > 0 ? "Not shown: " + count.toLocaleString() + " learner" + (count === 1 ? "" : "s") + " from countries outside these 8 (they are counted in the cards above)." : "";
+    ["barChartOtherNote", "leaderboardOtherNote"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.style.display = count > 0 ? "block" : "none";
+    });
+  }
+  function setGenderNote(msg){
+    const el = document.getElementById("genderCumulativeNote");
+    if (!el) return;
+    if (msg){ el.textContent = msg; el.style.display = "block"; } else { el.style.display = "none"; }
+  }
+  function showGenderLoading(){
+    if (genderChartRef){ genderChartRef.destroy(); genderChartRef = null; }
+    document.getElementById("genderCenterValue").textContent = "…";
+    document.getElementById("genderLegend").innerHTML = "";
+    setGenderNote("Calculating this period's gender split…");
+  }
+
+  // Lines the header's logo + title block up with the "Filters" heading below it.
+  // Measured live (rather than hard-coded) so it stays right at any screen width.
+  function alignBrandToFilters(){
+    try {
+      const heading = document.querySelector("#filtersSection .section-head h2");
+      const brand = document.querySelector("header.top .brand");
+      if (!heading || !brand || !heading.offsetParent) return; // filters hidden: keep the CSS default
+      brand.style.marginLeft = "0px";
+      const delta = heading.getBoundingClientRect().left - brand.getBoundingClientRect().left;
+      brand.style.marginLeft = Math.max(0, Math.round(delta)) + "px";
+    } catch (e) { /* purely cosmetic - never block the dashboard */ }
+  }
+  window.addEventListener("resize", alignBrandToFilters);
+  window.addEventListener("load", alignBrandToFilters);
+
+  function renderAll(){
+    if (!learners.length && summaryMode){ renderSummary(); return; }
+    updateEmptyState();
+    if (!learners.length) return;
+    viewMode = "full";
+    document.body.classList.remove("summary-mode");
+    document.getElementById("summaryNote").style.display = "none";
+    dashboardBody.style.display = "block";
+    document.getElementById("filtersSection").style.display = "block";
+    document.getElementById("directorySection").style.display = "block";
+    alignBrandToFilters();
+
+    const myGeneration = ++renderGeneration;
+    const filtered = getFiltered();
+    const cumulativeTotals = computeTotals(filtered);
+    const cumulativeCountryAgg = computeCountryAgg(filtered);
+    const cumulativeGenderCounts = computeGenderCounts(filtered);
+
+    periodView = null; periodLoading = false;
+    deltaModeActive = false;
+    countryDeltaActive = false;
+    renderStats(cumulativeTotals, null);
+    renderGenderChart(cumulativeGenderCounts);
+    renderBarChart(cumulativeCountryAgg);
+    renderScoreboard(cumulativeCountryAgg, true);
+    renderTable();
+    setDeltaModeBanner(null);
+    setOtherCountryNotes(filtered.filter(L => L.country === "Other").length);
+  }
+
+  function deltaMapFromByCountry(baselineByCountry, focusMap){
+    const result = new Map();
+    focusMap.forEach((v, key) => {
+      const b = (baselineByCountry && baselineByCountry[key]) || { enrolled: 0, activated: 0, paid: 0 };
+      result.set(key, {
+        enrolled: Math.max(0, v.enrolled - (b.enrolled||0)),
+        activated: Math.max(0, v.activated - (b.activated||0)),
+        paid: Math.max(0, v.paid - (b.paid||0))
+      });
+    });
+    return result;
+  }
+  function deltaMapFromGender(baselineGender, focusMap){
+    const result = new Map();
+    focusMap.forEach((v, key) => {
+      const b = (baselineGender && baselineGender[key]) || 0;
+      result.set(key, Math.max(0, v - b));
+    });
+    return result;
+  }
+
+  function setDeltaModeBanner(info){
+    const banner = document.getElementById("deltaModeBanner");
+    const barTitle = document.getElementById("barChartTitle");
+    const boardTitle = document.getElementById("leaderboardTitle");
+    const barNote = document.getElementById("barChartCumulativeNote");
+    const boardNote = document.getElementById("leaderboardCumulativeNote");
+    const genderNote = document.getElementById("genderCumulativeNote");
+    if (!info){
+      bannerBaseText = "";
+      genderNote.style.display = "none";
+      banner.style.display = "none";
+      barTitle.textContent = "Enrolled vs. Activated vs. Paid, by country";
+      boardTitle.textContent = "Country leaderboard";
+      barNote.style.display = "none";
+      boardNote.style.display = "none";
+      return;
+    }
+    bannerBaseText = "Showing NET NEW activity from " + info.baselineDate + " to " + info.focusDate + ", not lifetime totals.";
+    document.getElementById("deltaModeBannerText").textContent = bannerBaseText;
+    banner.style.display = "flex";
+
+    // Titles never change — the banner above is the one place that announces
+    // net-new mode, so individual section headers stay exactly as always.
+    barTitle.textContent = "Enrolled vs. Activated vs. Paid, by country";
+    boardTitle.textContent = "Country leaderboard";
+    if (info.countryChartIsCumulative){
+      const reasonText = "Showing cumulative totals here — " + (info.countryChartReason || "net-new isn't available for this view") + ".";
+      barNote.textContent = reasonText; barNote.style.display = "inline";
+      boardNote.textContent = reasonText; boardNote.style.display = "inline";
+    } else {
+      barNote.style.display = "none";
+      boardNote.style.display = "none";
+    }
+  }
+  document.getElementById("deltaModeExitBtn").addEventListener("click", () => {
+    selectedYear = "all";
+    selectedSprint = "all";
+    document.getElementById("yearFilter").value = "all";
+    document.getElementById("sprintFilter").value = "all";
+    if (currentFullDate) selectedDates = new Set([currentFullDate]);
+    buildDateChips();
+    renderAll();
+    showToast("Showing cumulative totals as of " + (currentFullDate || "the latest date") + ".");
+  });
+
+  // ---------------- Published summary view (counts only) ----------------
+  const METRIC_KEYS = ["enrolled", "activated", "paid", "graduated", "multi"];
+  function sumInto(target, v){
+    if (!v) return;
+    METRIC_KEYS.forEach(k => { if (typeof v[k] === "number") target[k] = (target[k] || 0) + v[k]; });
+  }
+  function eap(v){ return { enrolled: v.enrolled || 0, activated: v.activated || 0, paid: v.paid || 0 }; }
+  function genderFromBuckets(list){
+    const out = {};
+    list.forEach(obj => { if (!obj) return; Object.keys(obj).forEach(g => { out[g] = (out[g] || 0) + (obj[g].enrolled || 0); }); });
+    return out;
+  }
+
+  // What one published summary file says for the current Country / Program filters.
+  function aggView(a){
+    const C = filtersEnabled && filters.countries.size ? [...filters.countries] : null;
+    const P = filtersEnabled && filters.programs.size ? [...filters.programs] : null;
+    const detail = a.countryDetail || a.byCountry || {};
+    const cp = a.byCountryProgram;
+    const totals = { enrolled:0, activated:0, paid:0, graduated:0, multi:0 };
+    const countryMap = new Map();
+    let gender = {}, multiKnown = true, genderNote = null, other = 0;
+
+    if (!C && !P){
+      sumInto(totals, a.totals);
+      Object.keys(detail).forEach(c => { if (c === "Other") other = detail[c].enrolled || 0; else countryMap.set(c, eap(detail[c])); });
+      gender = a.gender || {};
+    } else if (C && !P){
+      C.forEach(c => { sumInto(totals, detail[c]); if (detail[c]) countryMap.set(c, eap(detail[c])); });
+      if (a.byCountryGender) gender = genderFromBuckets(C.map(c => a.byCountryGender[c]));
+      else { gender = a.gender || {}; genderNote = "This date has no gender-by-country breakdown, so the split shown is for all learners."; }
+    } else {
+      multiKnown = false;
+      if (cp){
+        (C || Object.keys(cp)).forEach(c => {
+          const row = { enrolled:0, activated:0, paid:0, graduated:0 };
+          P.forEach(p => sumInto(row, (cp[c] || {})[p]));
+          sumInto(totals, row);
+          if (c === "Other") other += row.enrolled; else if (row.enrolled || C) countryMap.set(c, eap(row));
+        });
+      } else {
+        P.forEach(p => sumInto(totals, (a.byProgram || {})[p]));
+      }
+      if (C && a.byCountryGender) gender = genderFromBuckets(C.map(c => a.byCountryGender[c]));
+      else gender = a.gender || {};
+      genderNote = "Gender isn't broken down by program, so this shows the split for " + (C ? "the selected countries" : "all learners") + ".";
+    }
+    return { totals, countryMap, gender, multiKnown, genderNote, other };
+  }
+
+  function buildSummaryFilters(a){
+    const byProgram = a.byProgram || {}, byCountry = a.byCountry || {};
+    allPrograms = Object.keys(byProgram).filter(p => p !== "Other").sort((x, y) => (byProgram[y].enrolled || 0) - (byProgram[x].enrolled || 0));
+    allCountries = Object.keys(byCountry).filter(c => c !== "Other").sort((x, y) => (byCountry[y].enrolled || 0) - (byCountry[x].enrolled || 0));
+    allCourses = [];
+    buildFilterUI();
+  }
+
+  function renderSummary(){
+    const dates = [...selectedDates].sort();
+    const focusDate = dates[dates.length - 1];
+    if (!focusDate) return;
+    const myGeneration = ++renderGeneration;
+    const baselineDate = getBaselineDate(focusDate);
+    Promise.all([loadAgg(focusDate), baselineDate ? loadAgg(baselineDate) : Promise.resolve(null)]).then(([focus, base]) => {
+      if (myGeneration !== renderGeneration || learners.length) return;
+      viewMode = "summary";
+      publishedAgg = focus;
+      const unlocked = unlockedLearners.length > 0;
+      document.body.classList.toggle("summary-mode", !unlocked);
+      dashboardBody.style.display = "block";
+      document.getElementById("filtersSection").style.display = "block";
+      document.getElementById("directorySection").style.display = unlocked ? "block" : "none";
+      document.getElementById("snapshotsSection").style.display = "block";
+      setLastUpdated(focus.publishedAt ? new Date(focus.publishedAt) : new Date(focusDate), "published");
+      buildSummaryFilters(focus);
+      alignBrandToFilters();
+      updateEmptyState();
+
+      const v = aggView(focus);
+      let totals = v.totals, countryMap = v.countryMap, gender = new Map(Object.entries(v.gender));
+      if (base){
+        const b = aggView(base);
+        totals = {};
+        METRIC_KEYS.forEach(k => { totals[k] = (v.totals[k] || 0) - (b.totals[k] || 0); });
+        countryMap = deltaMapFromByCountry(Object.fromEntries(b.countryMap), v.countryMap);
+        gender = deltaMapFromGender(b.gender, gender);
+        deltaModeActive = true; countryDeltaActive = true;
+        renderStats(totals, { baselineDate, focusDate, cumulativeEnrolled: v.totals.enrolled });
+        setDeltaModeBanner({ baselineDate, focusDate, countryChartIsCumulative: false });
+      } else {
+        deltaModeActive = false; countryDeltaActive = false;
+        renderStats(totals, null);
+        setDeltaModeBanner(null);
+        const anyFilter = filtersEnabled && (filters.programs.size || filters.countries.size);
+        const all = (focus.totals && focus.totals.enrolled) || 0;
+        if (anyFilter) document.getElementById("statEnrolledPct").textContent = pct(totals.enrolled, all) + "% of total enrolled (" + all.toLocaleString() + ")";
+      }
+      if (!v.multiKnown){
+        document.getElementById("statMulti").textContent = "—";
+        document.getElementById("statMultiPct").textContent = "not available with a Program filter";
+      }
+      renderBarChart(countryMap);
+      renderScoreboard(countryMap, true);
+      renderGenderChart(gender);
+      setGenderNote(v.genderNote);
+      setOtherCountryNotes(base ? 0 : v.other);
+
+      if (unlocked) renderTable();
+      const note = document.getElementById("summaryNote");
+      const multiProgram = filtersEnabled && filters.programs.size > 1;
+      note.textContent = multiProgram ? "With several programs selected, a learner enrolled in more than one of them is counted once per program." : "";
+      note.style.display = multiProgram ? "block" : "none";
+    }).catch(() => {
+      if (myGeneration !== renderGeneration) return;
+      showToast("Couldn't load the summary for " + focusDate + (baselineDate ? " or " + baselineDate : "") + ".");
+    });
+  }
+
+  function renderPublicSummary(payload){
+    viewMode = "summary";
+    publishedAgg = payload;
+    dashboardBody.style.display = "block";
+    document.getElementById("filtersSection").style.display = "none";
+    document.getElementById("directorySection").style.display = "none";
+    deltaModeActive = false;
+    countryDeltaActive = false;
+    renderStats(payload.totals, null);
+    renderGenderChart(new Map(Object.entries(payload.gender)));
+    const countryAgg = new Map(Object.entries(payload.byCountry));
+    renderBarChart(countryAgg);
+    renderScoreboard(countryAgg, false);
+    setDeltaModeBanner(null);
+    updateEmptyState();
+  }
+
+  function computeTotals(rows){
+    return {
+      enrolled: rows.length,
+      activated: rows.filter(r=>r.activated).length,
+      paid: rows.filter(r=>r.paid).length,
+      graduated: rows.filter(r=>r.graduated).length,
+      multi: rows.filter(r=>r.multi).length
+    };
+  }
+
+  // Labels and footnote formulas stay identical whether showing cumulative
+  // totals or a net-new (period) view — only the underlying numbers change.
+  // The top banner is the one place that announces "this is net-new"; the
+  // cards themselves just show the ratios plainly, same as always.
+  function renderStats(totals, meta){
+    lastTotals = totals;
+    const { enrolled, activated, paid, multi, graduated } = totals;
+    const inDeltaMode = !!(meta && meta.baselineDate);
+
+    document.getElementById("statEnrolledLabel").textContent = "Enrolled learners";
+    document.getElementById("statEnrolled").textContent = inDeltaMode ? fmtSigned(enrolled) : enrolled.toLocaleString();
+    const anyFilterActive = filtersEnabled && (filters.programs.size || filters.countries.size || filters.course !== "all");
+    document.getElementById("statEnrolledPct").textContent = inDeltaMode
+      ? "since " + meta.baselineDate + " · total now " + meta.cumulativeEnrolled.toLocaleString()
+      : anyFilterActive
+        ? pct(enrolled, learners.length) + "% of total enrolled (" + learners.length.toLocaleString() + ")"
+        : "matching current filters";
+
+    document.getElementById("statActivatedLabel").textContent = "Activated";
+    document.getElementById("statActivated").textContent = inDeltaMode ? fmtSigned(activated) : activated.toLocaleString();
+    document.getElementById("statActivatedPct").textContent = pct(activated,enrolled) + "% of enrolled · " + pct(activated,paid) + "% of paid";
+
+    document.getElementById("statPaidLabel").textContent = "Paid";
+    document.getElementById("statPaid").textContent = inDeltaMode ? fmtSigned(paid) : paid.toLocaleString();
+    document.getElementById("statPaidPct").textContent = pct(paid,enrolled) + "% of enrolled";
+
+    document.getElementById("statGraduatedLabel").textContent = "Graduated";
+    document.getElementById("statGraduated").textContent = inDeltaMode ? fmtSigned(graduated||0) : (graduated||0).toLocaleString();
+    document.getElementById("statGraduatedPct").textContent = pct(graduated||0,enrolled) + "% of enrolled · " + pct(graduated||0,activated) + "% of activated · " + pct(graduated||0,paid) + "% of paid";
+
+    document.getElementById("statMultiLabel").textContent = "Multi-program learners";
+    document.getElementById("statMulti").textContent = inDeltaMode ? fmtSigned(multi) : multi.toLocaleString();
+    document.getElementById("statMultiPct").textContent = "enrolled in 2+ programs";
+  }
+
+  function pct(n,d){ if (!d) return "0"; return ((n/d)*100).toFixed(1); }
+
+  function prettyGender(g){
+    const map = { "FEMALE":"Female", "MALE":"Male", "OTHER":"Other" };
+    return map[g] || (g && g !== "n/a" ? g : "N/A");
+  }
+  function genderIcon(g){
+    const map = { "FEMALE":"♀", "MALE":"♂", "OTHER":"⚧" };
+    return map[g] || "•";
+  }
+
+  function computeGenderCounts(rows){
+    const counts = new Map();
+    rows.forEach(r => counts.set(r.gender, (counts.get(r.gender)||0)+1));
+    return counts;
+  }
+
+  function renderGenderChart(counts){
+    const rawLabels = [...counts.keys()];
+    const data = rawLabels.map(l=>counts.get(l));
+    const rawTotal = data.reduce((a,b)=>a+b,0);
+    const total = rawTotal || 1; // only a divide-by-zero guard for the percentages
+    const labels = rawLabels.map(l => prettyGender(l));
+    const icons = rawLabels.map(l => genderIcon(l));
+    const colors = ["#3B6E9E","#B9762F","#4FB584","#A6483F","#8C8C8C"];
+    const c = chartColors();
+
+    document.getElementById("genderCenterValue").textContent = rawTotal.toLocaleString();
+
+    const legendWrap = document.getElementById("genderLegend");
+    legendWrap.innerHTML = "";
+    labels.forEach((lab, i) => {
+      const val = data[i];
+      const rowPct = ((val/total)*100).toFixed(1);
+      const row = document.createElement("div");
+      row.className = "gender-legend-row";
+      row.innerHTML =
+        '<span class="gender-legend-icon" style="background:'+colors[i % colors.length]+'">'+icons[i]+'</span>' +
+        '<span class="gender-legend-label">'+escapeHtml(lab)+'</span>' +
+        '<span class="gender-legend-count">'+val.toLocaleString()+'</span>' +
+        '<span class="gender-legend-pct">'+rowPct+'%</span>';
+      legendWrap.appendChild(row);
+    });
+
+    if (genderChartRef) genderChartRef.destroy();
+    genderChartRef = new Chart(document.getElementById("genderChart"), {
+      type: "doughnut",
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 3, borderColor: c.surface }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display:false }, tooltip: { enabled:true } },
+        cutout: "72%"
+      }
+    });
+  }
+
+  function computeCountryAgg(rows){
+    const agg = new Map();
+    rows.forEach(L => {
+      if (L.country === "Other") return;
+      let g = agg.get(L.country);
+      if (!g){ g = { enrolled:0, activated:0, paid:0 }; agg.set(L.country, g); }
+      g.enrolled++; if (L.activated) g.activated++; if (L.paid) g.paid++;
+    });
+    return agg;
+  }
+
+  function computeProgramAgg(rows){
+    const agg = new Map();
+    rows.forEach(L => {
+      L.programs.forEach(p => {
+        if (p.program === "Other") return;
+        let g = agg.get(p.program);
+        if (!g){ g = { enrolled:0, activated:0, paid:0 }; agg.set(p.program, g); }
+        g.enrolled++; if (L.activated) g.activated++; if (L.paid) g.paid++;
+      });
+    });
+    return agg;
+  }
+
+  function renderBarChart(groups){
+    const labels = countryDeltaActive
+      ? [...groups.keys()].sort((a,b)=>groups.get(b).enrolled - groups.get(a).enrolled)
+      : [...groups.keys()].filter(k => groups.get(k).enrolled > 0).sort((a,b)=>groups.get(b).enrolled - groups.get(a).enrolled);
+
+    const c = chartColors();
+    if (barChartRef) barChartRef.destroy();
+    barChartRef = new Chart(document.getElementById("barChart"), {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          { label:"Enrolled", data: labels.map(l=>groups.get(l).enrolled), backgroundColor: c.grid },
+          { label:"Activated", data: labels.map(l=>groups.get(l).activated), backgroundColor: c.activated },
+          { label:"Paid", data: labels.map(l=>groups.get(l).paid), backgroundColor: c.paid }
+        ]
+      },
+      plugins: [ChartDataLabels],
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display:false },
+          datalabels: {
+            anchor: "end", align: "end", offset: 2,
+            color: c.text, font: { size: 9.5, weight:"600" },
+            formatter: (value) => {
+              if (countryDeltaActive) return value !== 0 ? fmtSigned(value) : "0";
+              return value > 0 ? value.toLocaleString() : "";
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { font:{size:11}, color: c.text }, grid: { color: c.grid } },
+          y: { beginAtZero:true, ticks: { color: c.text }, grid: { color: c.grid } }
+        }
+      }
+    });
+  }
+
+  // ---------------- Country map ----------------
+  // Drawn by renderScoreboard from the SAME rows as the leaderboard, so it always shows the same numbers
+  // (sprint view, filters, the 8-country limit and the "Rank by" menu all apply automatically).
+  const AFRICA_MAP = {"w":520,"h":712,"bg":"M388,376.3L389.2,377.4L415.9,397.8L416.4,403.6L426.8,413.5L423.1,425.8L423.4,431.5L428.1,435.1L428.2,437.7L426,443.7L426.3,446.7L425.7,451.4L428,457.7L430.7,467.4L433.2,469.6L427.1,475.3L418.9,479.2L414.5,479L411.8,482L406.6,482.3L404.7,483.5L396,480.7L390.4,481.5L388.9,468.1L386.5,463.4L385.2,460.7L378,458.8L373.9,455.9L369.3,454.2L366.4,452.5L363.4,450L359.7,437.5L355.6,431.9L354.2,426.1L355,420.9L353.8,411.8L356.9,411.3L359.6,407.7L362.6,402.5L364.5,400.4L364.4,397.1L362.8,394.9L362.4,390.9L364.6,389.7L365.1,383.8L362.1,378.2L364.8,377L372.9,377.1ZM75.9,96.3L75.9,96.9L75.7,98.7L75.3,113L52.2,112.5L51.6,136.8L44.9,137.6L43,142.5L43.9,156.4L15.8,156.3L14.1,159.5L14.6,155.5L14.7,155.5L30.9,154.7L31.9,151.3L35,147L37.8,133.7L48,123.5L51.8,111.6L54,110.9L56.5,103.5L62.5,102.5L65,103.7L68.2,103.7L70.5,101.6L74.9,101.3L74.8,96.3ZM353.8,411.8L355,420.9L354.2,426.1L355.6,431.9L359.7,437.5L363.4,450L360.5,449L350.6,450.7L348.5,451.9L346.3,458.2L347.8,462.6L346.1,474.3L344.9,484.2L346.8,486L351.8,489.8L353.8,488L354,498.7L348.4,498.6L345.6,493.1L343.1,488.9L337.5,487.6L336.1,482.4L331.5,485.5L325.6,484.1L323.3,479.6L318.7,478.7L315.2,479L314.9,475.9L312.4,475.6L309,475.1L304.5,476.5L301.3,476.3L299.4,477.2L300.1,465.4L297.8,461.7L297.3,455.6L298.5,449.7L297.1,445.8L297.1,439.6L288.1,439.7L288.8,436.1L285.1,436.1L284.6,437.8L280.1,438.2L278.1,444L277,446.5L272.9,445.1L270.5,446.5L265.6,447.3L262.8,442.1L261.2,438.9L259.1,432.9L257.4,425.5L235.5,425.4L232.9,426.6L230.8,426.4L227.7,427.7L226.7,424.6L228.6,423.6L228.9,419.2L230.1,416.7L232.8,414.6L234.7,415.6L237.3,411.8L241.4,411.9L241.8,414.7L244.5,416.5L249,410.2L253.3,405.3L255.2,402.1L255,393.9L258.2,384.2L261.6,379.1L266.5,374.3L267.4,371.1L267.6,367.4L268.8,364L268.4,358.3L269.3,349.4L270.7,343.2L272.9,337.9L273.3,331.8L273.9,324.9L276.8,319.8L280.7,316.6L286.8,320L291.6,323.7L297,324.7L302.5,326.6L304.7,320.6L305.7,319.8L309.1,320.8L317.3,315.8L320.2,318L322.6,317.6L323.7,315.2L326.4,314.4L332,315.4L336.8,315.7L339.2,314.6L343.8,322.8L347.1,324L349.1,322.4L352.5,323L356.6,320.9L358.4,325.2L365,331.8L364.7,343.5L367.7,344.8L365.3,348.4L362.5,351L359.7,356.2L358.1,360.9L357.7,368.9L356,372.7L355.9,380.2L353.8,383L353.5,389L352.4,389.7L351.7,395.2L353.5,399.7ZM444.9,383.7L440.5,375.4L440.3,339L446.6,327.7L448.6,324.6L453.3,324.4L459.8,317.3L469.4,316.9L489.3,287L494.1,278.7L497.1,272.6L496.8,267.5L496.3,257.5L496.1,253.4L496.1,253.3L498.5,253.1L501.8,251.6L505.6,250.6L508.8,247.2L511.6,247.2L512,249.9L511.7,255.7L512,260.9L510.6,264.4L509.2,275.2L506.1,286.2L502.1,299L496.2,313.5L490.2,324.7L481.7,338.3L474.4,346.4L463.4,356.3L456.5,363.9L448.3,376L446.6,381.3ZM317.9,284.8L312.2,280.4L309.6,277.6L309,274.5L310.1,270.4L310,266.3L305.6,260.1L304.6,255.9L304.6,253.5L301.9,250.6L301.6,244.9L300,241.1L297.4,241.6L298,238L299.8,233.9L298.8,229.8L301.1,226.8L299.5,224.5L301.2,218.4L304.3,211.2L310.6,211.9L308.5,173.3L308.3,169.2L316.6,169.2L315.5,149.9L344.3,149.9L372,149.9L400.4,149.9L403.6,159.4L402.1,161.1L404,171L407.6,182.6L410.5,185L414.7,188.6L411.5,194.2L406.3,195.8L404.2,198.8L403.9,205.3L401.6,219.6L402.7,223.6L401.9,232L399.5,241.7L395.3,246.6L392.5,254.2L391.9,258.2L388.5,261L386.7,271.3L387.2,280.3L386.8,272.5L385.8,272.3L385.7,267.4L384.7,264L380.8,260.1L379.6,253L380.2,245.7L376.8,245L376.4,247.2L372,247.7L373.9,250.6L374.7,256.5L370.9,261.9L367.5,269.1L363.7,270.1L357.3,264.3L354.6,266.4L353.9,269.3L350.2,271.1L350,273.2L342.7,273.2L341.6,271.1L336.3,270.8L333.7,272.5L331.6,271.6L327.7,265.9L326.3,263.1L321.1,264.5L319.2,269.1L317.5,278L315,279.8L312.8,280.9ZM308.5,173.3L310.6,211.9L304.3,211.2L301.2,218.4L299.5,224.5L301.1,226.8L298.8,229.8L299.8,233.9L298,238L297.4,241.6L300,241.1L301.6,244.9L301.9,250.6L304.6,253.5L304.6,255.9L300,257.6L296.4,261.6L291.3,272.4L284.5,277L277.3,276.4L275.3,277.3L276.1,280.8L272.3,284.3L269.2,288.1L260,291.9L258.1,289.7L256.9,289.5L255.5,292.1L249.5,292.8L250.6,290.1L248.2,283.3L247.1,279.1L243.8,277.5L239.4,271.7L240.9,267L244.3,268L246.4,267.3L250.5,267.4L246.3,258.4L246.5,251.8L245.9,245.3L242.8,239L243.5,234.3L238.8,234.1L238.6,227.8L235.5,224.1L238.4,211.2L247.4,202L247.4,189.3L249.6,169.6L251,165.5L247.9,162.1L247.7,159.1L244.9,156.6L242.6,141.7L249.6,136.4L278.9,154.8ZM338.5,649.5L340.7,652.3L338.1,656.9L336.6,659.9L332.6,661.3L331.1,664.3L328.5,665.2L324,658.1L328.2,652.2L332.3,648.6L335.8,646.7ZM359.6,586.2L355.9,585.2L353.4,586.4L350.1,584.7L347.2,584.6L342.9,580.3L337.5,578.8L335.7,572.7L335.9,569.3L332.9,568.3L325.4,557.6L323.4,552L322.1,550.3L319.7,542.5L327.7,543.6L330,544.7L332.5,544.5L336.8,538.2L343.5,530.2L346.2,529.4L347.2,526L351.6,522.1L357.2,520.8L357.5,524.4L363.6,524.2L366.8,526.3L368.2,528.7L371.6,529.4L375.2,532.6L374.5,544.9L372.6,551.6L371.8,558.9L372.8,561.7L371.6,567.4L370.4,568.3L368,575.3ZM347.2,584.6L336.5,591.7L329.6,598.8L326.8,605.2L324.4,608.7L320.5,609.5L318.9,614L318,617L313.3,619.2L307.6,618.7L304.4,616.1L301.5,614.9L297.9,617.1L295.9,621.6L292.4,624.5L288.6,628.7L283.5,629.6L282.1,626.3L283.1,620.6L279.4,611.6L277.6,610.2L279,582.3L286.1,582L287.9,547.5L293.3,547.2L304.6,543.8L307.2,547.8L312,544L314.2,544L318.4,541.8L319.7,542.5L322.1,550.3L323.4,552L325.4,557.6L332.9,568.3L335.9,569.3L335.7,572.7L337.5,578.8L342.9,580.3ZM277.6,610.2L275.5,644.9L269,649.7L265.2,650.4L261,648.6L257.9,647.9L256.9,644L254.3,641.4L250.7,646L245.9,639L243.5,632.1L242.3,622.9L240.9,616.1L239.1,601.5L239.3,590L238.6,584.8L236,580.9L232.5,572.9L229.1,561.3L227.7,555.2L222,545.8L221.7,538.3L225.3,536.4L229.7,534.8L234.4,535.1L238.6,539.5L239.7,538.8L269.1,538.4L273.9,543L291.4,544.4L304.9,540.4L311,538.2L315.6,538.8L318.4,541L318.4,541.8L314.2,544L312,544L307.2,547.8L304.6,543.8L293.3,547.2L287.9,547.5L286.1,582L279,582.3ZM14.4,231.7L11.5,224L8,220.6L11.3,218.7L15,211.8L16.8,206.8L19.4,203.6L23,204.5L26.6,202.4L30.7,202.3L34.1,205.1L38.8,207.7L43.1,214.9L47.8,221.7L48,227.8L49.3,233.4L52,236.2L52.6,240L52.2,243.1L51.1,243.6L47.2,242.8L46.6,243.9L45,244.1L39.7,241.7L36.2,241.6L22.7,241.2L20.7,242.3L18.3,242L14.3,243.6L13.3,236.1L20,236.3L21.8,234.9L23.1,234.8L25.8,232.6L28.9,234.6L32.1,234.8L35.3,232.6L33.9,229.8L31.5,231.4L29.2,231.4L26.4,228.9L24,229.1L22.3,231.4ZM52.2,243.1L52.6,240L52,236.2L49.3,233.4L48,227.8L47.8,221.7L50.3,219.9L51.6,214.1L53.9,213.9L59,216.6L63.1,214.7L65.9,215.3L67,213.1L96.3,213L98,206.1L96.7,204.9L93.7,163L90.9,121.7L101.8,121.6L125.6,142.3L149.7,163.3L151.5,167.8L156,170.6L159.3,172.2L159.4,178.3L167.4,177.4L167.6,199.8L163.7,206.3L163.1,212.3L156.6,213.9L146.7,214.7L144,218.2L139.4,218.6L134.7,218.6L132.9,216.8L128.8,218.1L122,222.2L120.6,225.3L114.9,229.7L113.9,232.2L110.8,234.2L107.3,232.9L105.3,235.3L104.2,242.1L98.3,250.3L98.5,253.6L96.4,257.8L96.9,263.5L93.8,265L92.1,266.3L91,262L88.9,263.1L87.6,263L86.2,265.8L80.5,265.8L78.5,264.3L77.5,265.2L75.3,262.3L75.7,259.4L74.8,258.2L73.2,259.2L73.6,256L75.1,253.4L72.1,249.3L71.3,246.6L69.7,244.4L68.2,244.1L66.4,245.5L64.1,246.8L62,249L58.9,248.2L56.9,245.7L55.7,245.3L53.7,246.7L52.6,246.7ZM14.1,159.5L15.8,156.3L43.9,156.4L43,142.5L44.9,137.6L51.6,136.8L52.2,112.5L75.3,113L75.7,98.7L101.8,121.6L90.9,121.7L93.7,163L96.7,204.9L98,206.1L96.3,213L67,213.1L65.9,215.3L63.1,214.7L59,216.6L53.9,213.9L51.6,214.1L50.3,219.9L47.8,221.7L43.1,214.9L38.8,207.7L34.1,205.1L30.7,202.3L26.6,202.4L23,204.5L19.4,203.6L16.8,206.8L16.4,201.5L18.6,196.7L19.7,187.5L19.3,177.9L18.6,173.1L19.5,168.3L17.8,163.7ZM156.5,304.4L150.4,305.5L148.6,298.7L148.9,275.9L147.4,273.8L147.1,268.9L144.6,265.5L142.3,262.6L143.2,257.3L145.8,256.2L147.2,251.9L150.8,251L152.4,248L154.9,245.1L157.5,245.1L163.1,250.8L162.9,254.1L164.5,259.9L163.1,263.9L163.9,266.6L160.3,272.7L158.1,275.8L156.7,282L156.9,288.3ZM242.6,141.7L244.9,156.6L247.7,159.1L247.9,162.1L251,165.5L249.6,169.6L247.4,189.3L247.4,202L238.4,211.2L235.5,224.1L238.6,227.8L238.8,234.1L243.5,234.3L242.8,239L240.8,239.5L240.6,242.7L239.2,242.9L234.1,232.1L232.3,231.7L226.7,237.2L221,234.3L217,233.8L215,235.1L210.7,234.8L206.4,239L202.7,239.3L193.7,234.2L190.3,236.6L186.6,236.4L183.8,232.7L176.4,229L168.6,230.2L166.7,232.3L165.7,238L163.6,242L163.1,250.8L157.5,245.1L154.9,245.1L152.4,248L152.6,241.3L144.1,239L143.9,234.3L139.8,227.8L138.8,223.3L139.4,218.6L144,218.2L146.7,214.7L156.6,213.9L163.1,212.3L163.7,206.3L167.6,199.8L167.4,177.4L177.6,173.1L198.1,154.1L222.1,135.8L233.5,140L237.7,145.2ZM242.8,239L245.9,245.3L246.5,251.8L246.3,258.4L250.5,267.4L246.4,267.3L244.3,268L240.9,267L239.4,271.7L243.8,277.5L247.1,279.1L248.2,283.3L250.6,290.1L249.5,292.8L245.9,302.9L244.1,304.7L243.6,312.4L244.4,316.6L243.8,319.6L247.3,324.8L248,328.4L250.8,333.5L254.2,336.7L254.5,341.3L255.3,344.2L254.8,349.6L248.9,347.2L242.9,344.6L233.5,344.2L232.6,343.7L228.2,344.9L223.7,343.6L220.2,344.3L208.1,344L209.2,336.2L206.3,329.6L202.9,327.9L201.4,323.4L199.5,322L199.6,319.2L201.4,312.1L204.9,302.5L207,302.4L211.4,296.6L214.2,296.5L218.3,300.6L223.4,297.2L224.1,293.1L225.7,289.1L226.8,284L230.7,279.9L232.1,273L233.6,270.8L234.6,265.6L236.4,259.3L242.5,251.7L242.8,248.4L243.6,246.6L240.6,242.7L240.8,239.5ZM143.2,257.3L142.3,262.6L144.6,265.5L147.1,268.9L147.4,273.8L148.9,275.9L148.6,298.7L150.4,305.5L144.5,307.7L142.8,304.2L140.8,297.9L140.2,292.9L141.9,284L140,280.3L139.3,272.5L139.3,265.3L136.3,260.2L136.8,257.1ZM77.5,265.2L78.5,264.3L80.5,265.8L86.2,265.8L87.6,263L88.9,263.1L91,262L92.1,266.3L93.8,265L96.9,263.5L100.2,265.7L101.4,269L104.7,271.1L107.3,268.6L110.8,268.2L115.8,270.8L117.7,284.9L114.6,293.2L112.6,304.5L115.8,313L115.5,317L112.1,317.1L107,315.1L102.2,315.3L93.4,317L88.3,319.9L80.9,323.5L79.5,323.3L80.1,315.1L80.8,313.8L80.6,309.9L77.5,305.7L75.2,305L73,302.3L74.7,297.9L73.9,293.1L74.3,290.2L75.5,290.2L76,285.8L75.4,283.9L76.1,282.5L78.9,281.3L77.1,273.4L75.4,269.3L76.1,265.9ZM36.2,241.6L39.7,241.7L45,244.1L46.6,243.9L47.2,242.8L51.1,243.6L52.2,243.1L52.6,246.7L53.7,246.7L55.7,245.3L56.9,245.7L58.9,248.2L62,249L64.1,246.8L66.4,245.5L68.2,244.1L69.7,244.4L71.3,246.6L72.1,249.3L75.1,253.4L73.6,256L73.2,259.2L74.8,258.2L75.7,259.4L75.3,262.3L77.5,265.2L76.1,265.9L75.4,269.3L77.1,273.4L78.9,281.3L76.1,282.5L75.4,283.9L76,285.8L75.5,290.2L74.3,290.2L72.2,289.9L70.7,293.9L68.6,293.9L67.2,291.8L67.7,287.8L64.7,281.7L62.7,282.8L61.2,283L59.1,283.6L59.2,280L58.1,277.4L58.4,274.5L56.8,270.3L54.8,266.8L48.9,266.7L47.2,268.6L45.1,268.8L43.8,271L43,273.7L39,278.1L35.8,272.2L33,268.3L31.1,267.1L29.3,265.1L28.6,260.7L27.5,258.5L25.4,256.9L28.8,252.1L31,252.3L33,250.6L34.6,250.6L35.8,249.3L35.2,246L36,245ZM14.3,243.6L18.3,242L20.7,242.3L22.7,241.2L36.2,241.6L36,245L35.2,246L35.8,249.3L34.6,250.6L33,250.6L31,252.3L28.8,252.1L25.4,256.9L21.6,252.8L18.5,252.1L16.9,249.3L16.9,247.8L14.8,245.8ZM74.3,290.2L73.9,293.1L74.7,297.9L73,302.3L75.2,305L77.5,305.7L80.6,309.9L80.8,313.8L80.1,315.1L79.5,323.3L77.6,323.4L70,318.6L63.3,311L57,305.6L52.1,299.1L53.9,296L54.3,293.1L57.7,287.7L61.2,283L62.7,282.8L64.7,281.7L67.7,287.8L67.2,291.8L68.6,293.9L70.7,293.9L72.2,289.9ZM39,278.1L43,273.7L43.8,271L45.1,268.8L47.2,268.6L48.9,266.7L54.8,266.8L56.8,270.3L58.4,274.5L58.1,277.4L59.2,280L59.1,283.6L61.2,283L57.7,287.7L54.3,293.1L53.9,296L52.1,299.1L50.1,298.4L44.8,294.4L41,289.1L39.8,285.4ZM96.9,263.5L96.4,257.8L98.5,253.6L98.3,250.3L104.2,242.1L105.3,235.3L107.3,232.9L110.8,234.2L113.9,232.2L114.9,229.7L120.6,225.3L122,222.2L128.8,218.1L132.9,216.8L134.7,218.6L139.4,218.6L138.8,223.3L139.8,227.8L143.9,234.3L144.1,239L152.6,241.3L152.4,248L150.8,251L147.2,251.9L145.8,256.2L143.2,257.3L136.8,257.1L133.4,256.3L131,257.9L127.8,257.2L115,257.7L114.8,263.3L115.8,270.8L110.8,268.2L107.3,268.6L104.7,271.1L101.4,269L100.2,265.7ZM339.2,314.6L336.8,315.7L332,315.4L326.4,314.4L323.7,315.2L322.6,317.6L320.2,318L317.3,315.8L309.1,320.8L305.7,319.8L304.7,320.6L302.5,326.6L297,324.7L291.6,323.7L286.8,320L280.7,316.6L276.8,319.8L273.9,324.9L273.3,331.8L268.6,331.3L263.5,329.6L259.1,334.9L255.3,344.2L254.5,341.3L254.2,336.7L250.8,333.5L248,328.4L247.3,324.8L243.8,319.6L244.4,316.6L243.6,312.4L244.1,304.7L245.9,302.9L249.5,292.8L255.5,292.1L256.9,289.5L258.1,289.7L260,291.9L269.2,288.1L272.3,284.3L276.1,280.8L275.3,277.3L277.3,276.4L284.5,277L291.3,272.4L296.4,261.6L300,257.6L304.6,255.9L305.6,260.1L310,266.3L310.1,270.4L309,274.5L309.6,277.6L312.2,280.4L317.9,284.8L322,288.8L322.1,292L327.2,297.2L330.4,301.5L332.3,307.5L338,311.4ZM273.3,331.8L272.9,337.9L270.7,343.2L269.3,349.4L268.4,358.3L268.8,364L267.6,367.4L267.4,371.1L266.5,374.3L261.6,379.1L258.2,384.2L255,393.9L255.2,402.1L253.3,405.3L249,410.2L244.5,416.5L241.8,414.7L241.4,411.9L237.3,411.8L234.7,415.6L232.8,414.6L230.1,411.1L227.8,412.8L224.8,417.1L218.8,406.6L224.5,401.1L221.7,394.5L224.2,392L229.2,390.7L229.8,386.3L233.8,391.1L240.3,391.5L242.6,386.8L243.6,380.2L242.8,372.4L239.3,366.4L242.5,354.9L240.6,352.9L235.1,353.7L233,348.6L233.5,344.2L242.9,344.6L248.9,347.2L254.8,349.6L255.3,344.2L259.1,334.9L263.5,329.6L268.6,331.3ZM220.2,344.3L223.7,343.6L228.2,344.9L232.6,343.7L233.5,344.2L233,348.6L235.1,353.7L240.6,352.9L242.5,354.9L239.3,366.4L242.8,372.4L243.6,380.2L242.6,386.8L240.3,391.5L233.8,391.1L229.8,386.3L229.2,390.7L224.2,392L221.7,394.5L224.5,401.1L218.8,406.6L211.2,396.5L206.3,388.3L201.8,377.9L202.1,374.6L203.7,371.4L205.5,364.2L207,356.8L209.5,356.2L220.3,356.3ZM208.1,344L220.2,344.3L220.3,356.3L209.5,356.2L207,356.8L205.6,355.2ZM363.4,450L366.4,452.5L369.3,454.2L373.9,455.9L378,458.8L381.3,463.3L382.9,471.7L381.6,474.4L379.8,482.4L380.8,490.6L378.3,494L375.7,503.1L379.4,505.7L356.8,513.8L357.2,520.8L351.6,522.1L347.2,526L346.2,529.4L343.5,530.2L336.8,538.2L332.5,544.5L330,544.7L327.7,543.6L319.7,542.5L318.4,541.8L318.4,541L315.6,538.8L311,538.2L304.9,540.4L300.5,534.4L295.9,526.4L297.3,495.1L312.5,495.2L312,491.8L313.2,488.1L312.1,483.5L313.1,478.7L312.4,475.6L314.9,475.9L315.2,479L318.7,478.7L323.3,479.6L325.6,484.1L331.5,485.5L336.1,482.4L337.5,487.6L343.1,488.9L345.6,493.1L348.4,498.6L354,498.7L353.8,488L351.8,489.8L346.8,486L344.9,484.2L346.1,474.3L347.8,462.6L346.3,458.2L348.5,451.9L350.6,450.7L360.5,449ZM378,458.8L385.2,460.7L386.5,463.4L388.9,468.1L390.4,481.5L388,489L389.4,501.8L392,501.7L394.5,504.9L397.1,512L397,524.6L393.7,526.6L391.1,533.4L386.7,527.4L386.6,520.5L388.4,515.9L388.2,512L385.4,509.5L383.4,510.4L379.4,505.7L375.7,503.1L378.3,494L380.8,490.6L379.8,482.4L381.6,474.4L382.9,471.7L381.3,463.3ZM390.4,481.5L396,480.7L404.7,483.5L406.6,482.3L411.8,482L414.5,479L418.9,479.2L427.1,475.3L433.2,469.6L434.2,474.1L433.4,483.9L433.9,492.6L433.2,507.9L434.2,512.8L431.6,519.8L428.3,526.6L423.2,532.6L416.3,536.3L407.8,541.1L398.9,551.5L395.9,553.3L390.4,560.2L387.2,562.4L386.1,569.3L388.9,576.6L389.9,582.2L389.7,585.1L391,584.6L390,594L388.4,598.5L389.9,600.1L388.5,604L385.2,607.4L379.1,610.6L370.1,615.8L366.6,619.3L366.9,623.2L368.6,623.9L367.5,628.8L362.2,628.7L362,624.6L361.3,620.4L361,617L363.2,606.4L362,599.6L359.6,586.2L368,575.3L370.4,568.3L371.6,567.4L372.8,561.7L371.8,558.9L372.6,551.6L374.5,544.9L375.2,532.6L371.6,529.4L368.2,528.7L366.8,526.3L363.6,524.2L357.5,524.4L357.2,520.8L356.8,513.8L379.4,505.7L383.4,510.4L385.4,509.5L388.2,512L388.4,515.9L386.6,520.5L386.7,527.4L391.1,533.4L393.7,526.6L397,524.6L397.1,512L394.5,504.9L392,501.7L389.4,501.8L388,489ZM362.2,628.7L360.4,632.9L356.1,633.9L352.4,628.8L352.7,625.6L354.9,622L355.8,619.3L357.9,618.6L361.3,620.4L362,624.6ZM232.8,414.6L230.1,416.7L228.9,419.2L228.6,423.6L226.7,424.6L224.8,417.1L227.8,412.8L230.1,411.1ZM227.7,427.7L230.8,426.4L232.9,426.6L235.5,425.4L257.4,425.5L259.1,432.9L261.2,438.9L262.8,442.1L265.6,447.3L270.5,446.5L272.9,445.1L277,446.5L278.1,444L280.1,438.2L284.6,437.8L285.1,436.1L288.8,436.1L288.1,439.7L297.1,439.6L297.1,445.8L298.5,449.7L297.3,455.6L297.8,461.7L300.1,465.4L299.4,477.2L301.3,476.3L304.5,476.5L309,475.1L312.4,475.6L313.1,478.7L312.1,483.5L313.2,488.1L312,491.8L312.5,495.2L297.3,495.1L295.9,526.4L300.5,534.4L304.9,540.4L291.4,544.4L273.9,543L269.1,538.4L239.7,538.8L238.6,539.5L234.4,535.1L229.7,534.8L225.3,536.4L221.7,538.3L221.2,532.2L222.4,523.6L225.1,514.6L225.5,510.4L228.1,501.5L229.9,497.5L234.2,491L236.7,486.6L237.5,479.3L237.2,473.7L235.1,470.2L233.2,464.2L231.5,458.2L231.9,456.2L234.2,452.2L232.1,442.6L230.7,435.9L227,429.6ZM362.4,390.9L362.8,394.9L364.4,397.1L364.5,400.4L362.6,402.5L359.6,407.7L356.9,411.3L353.8,411.8L353.5,399.7L351.7,395.2L356.2,396L358.5,390.3ZM499.8,490.9L501.5,495.1L502.8,501.6L503.1,513.4L504.6,518L503.5,522.7L501.9,525.6L500,519.8L498.3,522.7L499.1,530L498.1,534.1L495.9,536.4L494.6,544.6L490.6,556L485.7,569.3L479.1,587.5L474.8,600.8L470.2,611.8L464.1,614.1L457.4,618.1L453.6,615.6L448.5,612.3L447.1,607.3L447.6,598.8L446,591.2L446.1,584.3L448.1,577.4L451.5,575.7L451.9,572.5L456.1,565.2L457.3,559L456,554.4L455.2,548.3L455.4,539.4L458.4,533.9L459.9,527.7L463.5,527.3L467.8,525.3L470.6,523.5L473.8,523.4L478.4,517.8L484.9,511.8L487.4,506.9L486.7,502.7L489.8,503.8L494.3,497L494.8,491.1L497.6,486.7ZM14.4,231.7L22.3,231.4L24,229.1L26.4,228.9L29.2,231.4L31.5,231.4L33.9,229.8L35.3,232.6L32.1,234.8L28.9,234.6L25.8,232.6L23.1,234.8L21.8,234.9L20,236.3L13.3,236.1ZM202.3,71.6L198.8,55.1L194.5,51.5L194.3,49.2L188.6,43.8L187.8,37L191.8,32L193.1,24.6L191.8,16.1L193,11.6L200.1,8L204.9,9.1L204.8,13.5L210.4,10.3L210.9,12L207.8,16.3L207.9,20.4L210.3,22.7L209.8,30.4L205.5,34.9L207,39.8L210.5,40L212.4,44.3L215.1,45.7L215,52.7L211.8,55.3L209.8,58.3L205.2,61.8L206.1,65.6L205.6,69.5ZM75.7,98.7L75.9,96.9L75.9,96.3L76.1,85.2L87.6,78.4L94.5,76.9L100.3,74.5L103,69.8L111.1,66.2L111.5,59.4L115.5,58.6L118.7,55.2L127.6,53.7L128.9,50.1L127.1,48.2L124.8,38.6L124.4,33.2L122,27.4L128.5,22.5L135.8,21L140,17.3L146.5,14.6L157.8,13L168.9,12.3L172.3,13.6L178.5,10.1L185.6,10L188.4,12.1L193,11.6L191.8,16.1L193.1,24.6L191.8,32L187.8,37L188.6,43.8L194.3,49.2L194.5,51.5L198.8,55.1L202.3,71.6L204.8,79.8L205.3,84.1L204.3,91.7L205,96L204.2,101.1L205,107L202.3,111L206.7,117.8L207.1,121.9L209.8,127.2L213,125.5L218.8,129.9L222.1,135.8L198.1,154.1L177.6,173.1L167.4,177.4L159.4,178.3L159.3,172.2L156,170.6L151.5,167.8L149.7,163.3L125.6,142.3L101.8,121.6ZM402.7,223.6L401.6,219.6L403.9,205.3L404.2,198.8L406.3,195.8L411.5,194.2L414.7,188.6L419.8,199.9L422.4,208.9L426.7,213.6L437.3,222.9L441.7,228.5L446,234.2L448.5,237.6L452.3,240.5L450.3,242.9L447.1,242.1L444.4,238.9L441,233.1L437.6,230L435.5,226.6L428.9,222.6L423.8,222.5L422,220.4L417.8,222.8L413.1,218.3L411.3,225.6ZM315.5,149.9L316.6,169.2L308.3,169.2L308.5,173.3L278.9,154.8L249.6,136.4L242.6,141.7L237.7,145.2L233.5,140L222.1,135.8L218.8,129.9L213,125.5L209.8,127.2L207.1,121.9L206.7,117.8L202.3,111L205,107L204.2,101.1L205,96L204.3,91.7L205.3,84.1L204.8,79.8L202.3,71.6L205.6,69.5L206.1,65.6L205.2,61.8L209.8,58.3L211.8,55.3L215,52.7L215.1,45.7L223.3,48.8L226.1,48.1L231.9,49.6L241.2,53.6L244.9,61.8L251.2,63.6L261.2,67.4L268.8,72L272.1,69.6L275.1,65.4L273,58.3L274.8,53.9L279.4,49.6L284,48.4L293.4,50.2L296.1,54.3L298.7,54.4L301,55.9L307.9,57L309.9,60L307.8,64.4L309.2,68.4L307.9,74.1L310.6,81.5L313.2,114.9ZM447.1,242.1L450.3,242.9L452.3,240.5L454.2,243.6L454.2,247.7L450.2,250L453.5,252.7L451,258L449.3,256.3L447.6,257L443.5,256.8L443.2,253.8L442.5,251.1L444.7,246.4ZM496.1,253.3L496.1,253.4L496.3,257.5L496.8,267.5L497.1,272.6L494.1,278.7L489.3,287L483.1,287.1L458.5,275.3L455.5,271.8L452.6,267L449.6,261.5L451,258L453.5,252.7L456,254.6L457.6,258.7L461.1,262.8L464.8,262.8L471.6,260.3L479.5,259.1L485.8,256.1L489.5,255.4L492,253.6ZM388,376.3L372.9,377.1L364.8,377L362.1,378.2L357.7,381.3L355.9,380.2L356,372.7L357.7,368.9L358.1,360.9L359.7,356.2L362.5,351L365.3,348.4L367.7,344.8L364.7,343.5L365,331.8L368.1,329.1L372.8,331.3L378.7,329L383.9,329L388.4,324.4L392,331.3L393,336.3L396.3,347.8L393.7,355.1L390.1,361.7L387.9,365.7ZM365,331.8L358.4,325.2L356.6,320.9L352.5,323L349.1,322.4L347.1,324L343.8,322.8L339.2,314.6L338,311.4L332.3,307.5L330.4,301.5L327.2,297.2L322.1,292L322,288.8L317.9,284.8L312.8,280.9L315,279.8L317.5,278L319.2,269.1L321.1,264.5L326.3,263.1L327.7,265.9L331.6,271.6L333.7,272.5L336.3,270.8L341.6,271.1L342.7,273.2L350,273.2L350.2,271.1L353.9,269.3L354.6,266.4L357.3,264.3L363.7,270.1L367.5,269.1L370.9,261.9L374.7,256.5L373.9,250.6L372,247.7L376.4,247.2L376.8,245L380.2,245.7L379.6,253L380.8,260.1L384.7,264L385.7,267.4L385.8,272.3L386.8,272.5L387.2,280.3L386.1,283.3L382.2,283.5L379.9,289.2L384.4,289.9L388.3,294.8L389.7,298.7L393.1,301L397.8,311.9L392.9,318.5L388.4,324.4L383.9,329L378.7,329L372.8,331.3L368.1,329.1Z","hub":{"Kenya":{"d":"M426.8,413.5L416.4,403.6L415.9,397.8L389.2,377.4L388,376.3L387.9,365.7L390.1,361.7L393.7,355.1L396.3,347.8L393,336.3L392,331.3L388.4,324.4L392.9,318.5L397.8,311.9L401.7,313.5L401.8,319.2L404.4,322.4L409.5,322.4L419,330.9L421.3,331L423.1,330.7L424.7,331.9L429.7,332.7L431.8,328.5L438.5,324.3L441.6,327.7L446.6,327.7L440.3,339L440.5,375.4L444.9,383.7L439.7,387.6L437.8,391.8L435,392.5L433.9,399.6L431.4,403.6L429.9,410.2Z","cx":416.7,"cy":360.9},"South Africa":{"d":"M250.7,646L254.3,641.4L256.9,644L257.9,647.9L261,648.6L265.2,650.4L269,649.7L275.5,644.9L277.6,610.2L279.4,611.6L283.1,620.6L282.1,626.3L283.5,629.6L288.6,628.7L292.4,624.5L295.9,621.6L297.9,617.1L301.5,614.9L304.4,616.1L307.6,618.7L313.3,619.2L318,617L318.9,614L320.5,609.5L324.4,608.7L326.8,605.2L329.6,598.8L336.5,591.7L347.2,584.6L350.1,584.7L353.4,586.4L355.9,585.2L359.6,586.2L362,599.6L363.2,606.4L361,617L361.3,620.4L357.9,618.6L355.8,619.3L354.9,622L352.7,625.6L352.4,628.8L356.1,633.9L360.4,632.9L362.2,628.7L367.5,628.8L365.1,635.7L363.5,643.4L361.2,647.6L356,652.3L354.5,653.7L351,658.4L348.6,663.1L344,669.7L335.2,679.2L329.8,684.7L324.2,688.8L316.7,692.3L313.2,692.8L312,695.3L308,693.9L304.5,695.7L297.3,693.9L293,695L290.3,694.6L283,698.1L277,699.5L272.6,702.9L269.5,703.2L266.8,700L264.6,699.8L261.9,695.8L261.5,697L260.8,694.6L261.2,689.3L259.4,683.2L261.7,681.5L262,674.5L258,665.9L255,658.1L255,658.1ZM338.5,649.5L335.8,646.7L332.3,648.6L328.2,652.2L324,658.1L328.5,665.2L331.1,664.3L332.6,661.3L336.6,659.9L338.1,656.9L340.7,652.3Z","cx":311.7,"cy":648.5},"Nigeria":{"d":"M156.5,304.4L156.9,288.3L156.7,282L158.1,275.8L160.3,272.7L163.9,266.6L163.1,263.9L164.5,259.9L162.9,254.1L163.1,250.8L163.6,242L165.7,238L166.7,232.3L168.6,230.2L176.4,229L183.8,232.7L186.6,236.4L190.3,236.6L193.7,234.2L202.7,239.3L206.4,239L210.7,234.8L215,235.1L217,233.8L221,234.3L226.7,237.2L232.3,231.7L234.1,232.1L239.2,242.9L240.6,242.7L243.6,246.6L242.8,248.4L242.5,251.7L236.4,259.3L234.6,265.6L233.6,270.8L232.1,273L230.7,279.9L226.8,284L225.7,289.1L224.1,293.1L223.4,297.2L218.3,300.6L214.2,296.5L211.4,296.6L207,302.4L204.9,302.5L201.4,312.1L199.6,319.2L191.9,322.8L189.1,322.3L186.2,324.5L180.3,324.3L176.3,318L173.9,310.8L168.6,304.3L163,304.4Z","cx":195.4,"cy":271.9},"Ghana":{"d":"M136.8,257.1L136.3,260.2L139.3,265.3L139.3,272.5L140,280.3L141.9,284L140.2,292.9L140.8,297.9L142.8,304.2L144.5,307.7L132.9,313.5L128.7,316.9L122.1,319.8L115.5,317L115.8,313L112.6,304.5L114.6,293.2L117.7,284.9L115.8,270.8L114.8,263.3L115,257.7L127.8,257.2L131,257.9L133.4,256.3Z","cx":127.5,"cy":287.9},"Morocco":{"d":"M122,27.4L124.4,33.2L124.8,38.6L127.1,48.2L128.9,50.1L127.6,53.7L118.7,55.2L115.5,58.6L111.5,59.4L111.1,66.2L103,69.8L100.3,74.5L94.5,76.9L87.6,78.4L76.1,85.2L75.9,96.3L74.8,96.3L74.9,101.3L70.5,101.6L68.2,103.7L65,103.7L62.5,102.5L56.5,103.5L54,110.9L51.8,111.6L48,123.5L37.8,133.7L35,147L31.9,151.3L30.9,154.7L14.7,155.5L14.6,155.5L15.1,151L18,148.4L20.5,143.4L20.2,140.2L22.9,133.4L27.1,127.4L29.6,125.9L31.7,120.3L32.1,115.3L34.9,109.5L39.7,106L44.6,96.4L44.7,96.3L48.3,92.7L54.9,91.7L60.6,85.3L64.2,82.8L70.3,75.1L68.9,63.6L71.8,55.7L72.9,50.9L77.5,44.8L84.5,40.6L89.6,36.9L94.4,27.6L96.7,22.1L101.6,22.1L105.6,25.9L112,25.3L119,27.3Z","cx":76.8,"cy":77.2},"Egypt":{"d":"M400.4,149.9L372,149.9L344.3,149.9L315.5,149.9L313.2,114.9L310.6,81.5L307.9,74.1L309.2,68.4L307.8,64.4L309.9,60L319,59.9L325.9,62.3L333,65L336.3,66.4L341.4,63.5L343.9,60.9L349.9,60.1L354.9,61.3L357.3,65.9L358.6,62.8L364.4,65L369.8,65.5L372.9,63.2L378.4,76.7L379.4,79.1L377.8,82.8L377.1,89.8L375.8,94.7L374.3,96.4L371.6,93.3L368,89.2L361.6,75.8L361,76.7L364.9,86.5L370.2,95.9L377,110.5L380.1,115.6L383,121L390.3,131.5L389.1,133.2L389.9,139.4L399,148Z","cx":346.7,"cy":107.9},"Ethiopia":{"d":"M489.3,287L469.4,316.9L459.8,317.3L453.3,324.4L448.6,324.6L446.6,327.7L441.6,327.7L438.5,324.3L431.8,328.5L429.7,332.7L424.7,331.9L423.1,330.7L421.3,331L419,330.9L409.5,322.4L404.4,322.4L401.8,319.2L401.7,313.5L397.8,311.9L393.1,301L389.7,298.7L388.3,294.8L384.4,289.9L379.9,289.2L382.2,283.5L386.1,283.3L387.2,280.3L386.7,271.3L388.5,261L391.9,258.2L392.5,254.2L395.3,246.6L399.5,241.7L401.9,232L402.7,223.6L411.3,225.6L413.1,218.3L417.8,222.8L422,220.4L423.8,222.5L428.9,222.6L435.5,226.6L437.6,230L441,233.1L444.4,238.9L447.1,242.1L444.7,246.4L442.5,251.1L443.2,253.8L443.5,256.8L447.6,257L449.3,256.3L451,258L449.6,261.5L452.6,267L455.5,271.8L458.5,275.3L483.1,287.1Z","cx":428.2,"cy":280.8},"Rwanda":{"d":"M362.1,378.2L365.1,383.8L364.6,389.7L362.4,390.9L358.5,390.3L356.2,396L351.7,395.2L352.4,389.7L353.5,389L353.8,383L355.9,380.2L357.7,381.3Z","cx":358.4,"cy":387}}};
+  const MAP_LABEL_SIDE = { "Nigeria":"below", "Ghana":"left", "Morocco":"right", "Egypt":"right", "Ethiopia":"left", "Kenya":"right", "Rwanda":"left", "South Africa":"right" };
+  const MAP_BUBBLE_MAX = 40;
+  let mapInteractive = false;
+  let mapZoomDismissedFor = null;          // the country the person chose to un-zoom from (cleared as soon as the selection changes)
+  let mapView = { x:0, y:0, w:0, h:0 };   // the viewBox currently on screen
+  let mapAnimFrame = null;
+  let lastMapArgs = null;                   // so the zoom links can redraw without a full re-render
+  const MAP_BBOX = {};                      // each country's outline box, read from its path at start-up
+
+  function initCountryMap(){
+    const svg = document.getElementById("countryMap");
+    if (!svg) return;
+    svg.setAttribute("viewBox", "0 0 " + AFRICA_MAP.w + " " + AFRICA_MAP.h);
+    mapView = { x:0, y:0, w:AFRICA_MAP.w, h:AFRICA_MAP.h };
+    Object.keys(AFRICA_MAP.hub).forEach(name => {
+      const nums = AFRICA_MAP.hub[name].d.match(/-?\d+\.?\d*/g).map(Number);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i + 1 < nums.length; i += 2){ x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]); y0 = Math.min(y0, nums[i+1]); y1 = Math.max(y1, nums[i+1]); }
+      MAP_BBOX[name] = [x0, y0, x1, y1];
+    });
+    document.getElementById("mapSide").addEventListener("click", e => {
+      const a = e.target.closest ? e.target.closest("[data-map-action]") : null;
+      if (!a || !lastMapArgs) return;
+      const single = (filtersEnabled && filters.countries.size === 1) ? [...filters.countries][0] : null;
+      mapZoomDismissedFor = a.getAttribute("data-map-action") === "unzoom" ? single : null;
+      renderCountryMap.apply(null, lastMapArgs);
+    });
+    let h = '<path class="map-bg" d="' + AFRICA_MAP.bg + '"/>';
+    Object.keys(AFRICA_MAP.hub).forEach(name => {
+      h += '<path class="map-hub" data-country="' + name + '" d="' + AFRICA_MAP.hub[name].d + '"><title>' + name + '</title></path>';
+    });
+    h += '<g id="mapBubbles"></g><g id="mapLabels"></g>';
+    svg.innerHTML = h;
+    svg.addEventListener("click", e => {
+      if (!mapInteractive) return;
+      const el = e.target.closest ? e.target.closest("[data-country]") : null;
+      if (el) toggleCountryFromMap(el.getAttribute("data-country"));
+    });
+  }
+
+  // same steps as ticking a country in the leaderboard: chips, the directory's country menu and the whole page follow
+  function toggleCountryFromMap(country){
+    if (!allCountries.includes(country)) return; // no chip for it in this data, so nothing to filter by
+    if (filters.countries.has(country)) filters.countries.delete(country); else filters.countries.add(country);
+    document.querySelectorAll("#countryChips .chip").forEach(chip => {
+      if (chip.textContent === country) chip.classList.toggle("active", filters.countries.has(country));
+    });
+    syncCountryDropdown();
+    page = 1; renderAll();
+    refreshTrendIfVisible();
+  }
+
+  // zoom so the country fills roughly half the frame, never more than 4x, keeping the map's proportions
+  function mapViewFor(name){
+    const b = MAP_BBOX[name], W = AFRICA_MAP.w, H = AFRICA_MAP.h;
+    const s = Math.min(1, Math.max(0.25, Math.max((b[2] - b[0]) / (0.55 * W), (b[3] - b[1]) / (0.55 * H))));
+    const w = W * s, h = H * s;
+    const x = Math.min(Math.max((b[0] + b[2]) / 2 - w / 2, 0), W - w);
+    const y = Math.min(Math.max((b[1] + b[3]) / 2 - h / 2, 0), H - h);
+    return { x, y, w, h };
+  }
+  function moveMapView(svg, target){
+    if (mapAnimFrame){ cancelAnimationFrame(mapAnimFrame); mapAnimFrame = null; }
+    const setIt = v => { mapView = v; svg.setAttribute("viewBox", v.x.toFixed(2) + " " + v.y.toFixed(2) + " " + v.w.toFixed(2) + " " + v.h.toFixed(2)); };
+    const from = Object.assign({}, mapView);
+    const same = Math.abs(from.x - target.x) < 0.01 && Math.abs(from.y - target.y) < 0.01 && Math.abs(from.w - target.w) < 0.01;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (same || reduce || typeof requestAnimationFrame !== "function"){ setIt(target); return; }
+    const t0 = performance.now(), dur = 300;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      if (p >= 1){ setIt(target); mapAnimFrame = null; return; }
+      setIt({ x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, w: from.w + (target.w - from.w) * e, h: from.h + (target.h - from.h) * e });
+      mapAnimFrame = requestAnimationFrame(step);
+    };
+    mapAnimFrame = requestAnimationFrame(step);
+  }
+
+  function renderCountryMap(list, metric, interactive){
+    const svg = document.getElementById("countryMap");
+    if (!svg || !svg.querySelector("#mapBubbles")) return;
+    mapInteractive = !!interactive;
+    lastMapArgs = [list, metric, interactive];
+    svg.classList.toggle("map-interactive", mapInteractive);
+
+    const metricName = { enrolled:"Enrolled", paid:"Paid", convEnrolled:"Paid ÷ Enrolled", convActivated:"Activated ÷ Paid" }[metric] || "Enrolled";
+    const isRatio = metric === "convEnrolled" || metric === "convActivated";
+    const fmt = v => isRatio ? (v * 100).toFixed(1) + "%" : v.toLocaleString();
+    const cls = (metric === "paid" || metric === "convEnrolled") ? "paid" : (metric === "convActivated" ? "activated" : "enrolled");
+    const byName = new Map(list.map(c => [c.country, c]));
+    const maxV = Math.max.apply(null, list.map(c => Math.max(0, c[metric])).concat([0]));
+
+    // soft zoom: exactly one country selected (and its filter really applied) -> zoom in on it
+    const single = (filtersEnabled && filters.countries.size === 1) ? [...filters.countries][0] : null;
+    if (mapZoomDismissedFor && mapZoomDismissedFor !== single) mapZoomDismissedFor = null;
+    const zoomOn = (single && byName.has(single) && MAP_BBOX[single] && mapZoomDismissedFor !== single) ? single : null;
+    const view = zoomOn ? mapViewFor(zoomOn) : { x:0, y:0, w:AFRICA_MAP.w, h:AFRICA_MAP.h };
+    const k = view.w / AFRICA_MAP.w;   // 1 = whole continent; smaller = zoomed in. Bubbles and text scale by k so they keep the same size on screen.
+    svg.setAttribute("data-zoom", k.toFixed(3));
+    if (zoomOn) svg.setAttribute("data-zoom-country", zoomOn); else svg.removeAttribute("data-zoom-country");
+    moveMapView(svg, view);
+
+    const items = [];
+    Object.keys(AFRICA_MAP.hub).forEach(name => {
+      const hub = svg.querySelector('.map-hub[data-country="' + name + '"]');
+      const c = byName.get(name);
+      hub.classList.toggle("selected", filters.countries.has(name));
+      hub.classList.toggle("dim", !c);
+      const tip = c ? name + " - " + c.enrolled.toLocaleString() + " enrolled · " + c.paid.toLocaleString() + " paid · " + (c.convEnrolled * 100).toFixed(1) + "% paid ÷ enrolled · " + (c.convActivated * 100).toFixed(1) + "% activated ÷ paid"
+                    : name + " - not in the current selection";
+      hub.querySelector("title").textContent = tip;
+      items.push({ name, c, tip, v: c ? Math.max(0, c[metric]) : 0 });
+    });
+
+    // biggest first, so smaller bubbles are drawn on top and stay visible
+    const bubbleRows = items.filter(it => it.c).sort((a, b) => b.v - a.v);
+    let bubbles = "";
+    bubbleRows.forEach(it => {
+      const g = AFRICA_MAP.hub[it.name];
+      it.r = (maxV > 0 && it.v > 0) ? Math.max(3 * k, MAP_BUBBLE_MAX * k * Math.sqrt(it.v / maxV)) : 0;
+      if (it.r > 0) bubbles += '<circle class="map-bubble ' + cls + '" data-country="' + it.name + '" data-value="' + it.v + '" cx="' + g.cx + '" cy="' + g.cy + '" r="' + it.r.toFixed(2) + '"><title>' + escapeHtml(it.tip) + '</title></circle>';
+    });
+    document.getElementById("mapBubbles").innerHTML = bubbles;
+
+    let labels = "";
+    items.forEach(it => {
+      const g = AFRICA_MAP.hub[it.name], r = it.r || 0, side = MAP_LABEL_SIDE[it.name] || "right";
+      let x = g.cx, y = g.cy - k, anchor = "middle";
+      if (side === "right"){ x = g.cx + r + 5 * k; anchor = "start"; }
+      else if (side === "left"){ x = g.cx - r - 5 * k; anchor = "end"; }
+      else { y = g.cy + r + 15 * k; }
+      const xs = x.toFixed(1);
+      labels += '<text class="map-label' + (it.c ? '' : ' dim') + '" style="font-size:' + (13 * k).toFixed(2) + 'px; stroke-width:' + (3 * k).toFixed(2) + 'px" x="' + xs + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '">' + escapeHtml(it.name) +
+                (it.c ? '<tspan class="v" style="font-size:' + (12 * k).toFixed(2) + 'px" x="' + xs + '" dy="' + (13 * k).toFixed(1) + '">' + fmt(it.v) + '</tspan>' : '') + '</text>';
+    });
+    document.getElementById("mapLabels").innerHTML = labels;
+
+    const top = bubbleRows.length && bubbleRows[0].v > 0 ? bubbleRows[0] : null;
+    const zoomLink = zoomOn ? '<div><a data-map-action="unzoom">Show all of Africa</a></div>'
+      : ((single && byName.has(single) && mapZoomDismissedFor === single) ? '<div><a data-map-action="zoom">Zoom to ' + escapeHtml(single) + '</a></div>' : '');
+    document.getElementById("mapSide").innerHTML =
+      '<div><strong>Bubble size: ' + metricName + '</strong></div>' +
+      '<div>' + (top ? 'Largest bubble: ' + escapeHtml(top.name) + ' (' + fmt(top.v) + '). Bubble area is proportional to the number, and follows the "Rank by" menu.'
+                     : 'Nothing to size in the current selection.') + '</div>' +
+      (mapInteractive ? '<div>Click a country to filter the whole dashboard to it; click again to clear it.</div>' : '') + zoomLink;
+  }
+
+  function renderScoreboard(agg, interactive){
+    lastScoreboardAgg = agg; lastScoreboardInteractive = interactive;
+    let list = [...agg.entries()].map(([country, v]) => ({
+      country,
+      enrolled: v.enrolled, activated: v.activated, paid: v.paid,
+      convEnrolled: v.enrolled ? v.paid/v.enrolled : 0,
+      convActivated: v.paid ? v.activated/v.paid : 0
+    }));
+    list = countryDeltaActive ? list : list.filter(c => c.enrolled > 0);
+
+    const metric = document.getElementById("rankMetric").value;
+    list.sort((a,b) => b[metric] - a[metric]);
+    renderCountryMap(list, metric, interactive);
+
+    const maxMetric = Math.max(...list.map(c=>Math.abs(c[metric])), 0.0001);
+    const board = document.getElementById("scoreboard");
+    const headEnrolled = "Enrolled";
+    const headPaid = "Paid";
+    board.innerHTML =
+      '<div class="lane-head">' +
+        '<span></span><span>Country</span><span></span>' +
+        '<div class="head-numbers"><span>'+headEnrolled+'</span><span>'+headPaid+'</span><span>Paid ÷ Enrolled</span><span>Activated ÷ Paid</span></div>' +
+        '<span></span>' +
+      '</div>';
+
+    if (!list.length){
+      board.innerHTML += '<div style="padding:16px 4px; color:var(--muted); font-size:12.5px;">No countries match the current filters' + (countryDeltaActive ? " with any activity this period." : ".") + '</div>';
+      return;
+    }
+
+    list.forEach((c, i) => {
+      const lane = document.createElement("div");
+      lane.className = "lane";
+      const barWidth = Math.max(0, (c[metric] / maxMetric) * 100);
+      let trackInner;
+      if (metric === "enrolled"){
+        const actWidth = c.enrolled ? Math.max(0, (c.activated / c.enrolled) * 100) : 0;
+        const paidWidth = c.enrolled ? Math.max(0, (c.paid / c.enrolled) * 100) : 0;
+        trackInner = '<div class="seg-activated" style="width:'+actWidth.toFixed(1)+'%"></div>' +
+                     '<div class="seg-paid" style="width:'+paidWidth.toFixed(1)+'%"></div>';
+      } else {
+        trackInner = '<div class="seg-paid" style="width:100%"></div>';
+      }
+      const checkboxHtml = interactive
+        ? '<div class="lane-checkbox"><input type="checkbox" title="Add to country filter" '+(filters.countries.has(c.country)?"checked":"")+' /></div>'
+        : '<div class="lane-checkbox"></div>';
+      const fmtCount = (n) => countryDeltaActive ? fmtSigned(n) : n.toLocaleString();
+
+      lane.innerHTML =
+        '<div class="rank">'+(i+1)+'</div>' +
+        '<div class="lane-country">'+escapeHtml(c.country)+'</div>' +
+        '<div class="lane-track-wrap"><div class="track" style="width:'+barWidth.toFixed(1)+'%">' +
+          trackInner +
+        '</div></div>' +
+        '<div class="lane-numbers">' +
+          '<span><b>'+fmtCount(c.enrolled)+'</b></span>' +
+          '<span><b>'+fmtCount(c.paid)+'</b></span>' +
+          '<span><b>'+(c.convEnrolled*100).toFixed(1)+'%</b></span>' +
+          '<span><b>'+(c.convActivated*100).toFixed(1)+'%</b></span>' +
+        '</div>' +
+        checkboxHtml;
+
+      if (interactive){
+        lane.querySelector(".lane-checkbox input").addEventListener("change", (e) => {
+          if (e.target.checked) filters.countries.add(c.country); else filters.countries.delete(c.country);
+          document.querySelectorAll("#countryChips .chip").forEach(chip => {
+            if (chip.textContent === c.country) chip.classList.toggle("active", e.target.checked);
+          });
+          syncCountryDropdown();
+          page = 1; renderAll();
+          refreshTrendIfVisible();
+        });
+      }
+
+      board.appendChild(lane);
+    });
+  }
+
+  function renderTable(){
+    const rows = getFilteredWithSearch();
+    document.getElementById("directoryCount").textContent = rows.length.toLocaleString() + (!learners.length && unlockedAsOf
+      ? " learners · details as of " + unlockedAsOf
+      : periodView
+      ? " learners enrolled since " + periodView.baselineDate
+      : (periodLoading ? " learners (loading who is new this period...)" : " learners"));
+    const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (page > totalPages) page = totalPages;
+    const startIdx = (page-1)*PAGE_SIZE;
+    const pageRows = rows.slice(startIdx, startIdx+PAGE_SIZE);
+
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    pageRows.forEach(L => {
+      const tr = document.createElement("tr");
+
+      const progCount = L.programs.length;
+      const countBadgeClass = progCount > 1 ? "badge multi" : "badge prog";
+      const progCountBadge = '<span class="'+countBadgeClass+'">'+progCount+'</span>';
+      const moduleLines = L.programs.map(p => '<span class="module-line">'+escapeHtml(p.program)+': '+escapeHtml(p.course)+' ('+escapeHtml(p.status)+')</span>').join("");
+      const healthLines = L.programs.map(p => '<span class="module-line">'+escapeHtml(p.program)+': '+escapeHtml(p.health)+'</span>').join("");
+
+      tr.innerHTML =
+        '<td>'+escapeHtml(L.email)+'</td>' +
+        '<td>'+escapeHtml((L.first+" "+L.last).trim() || "—")+'</td>' +
+        '<td>'+escapeHtml(L.gender)+'</td>' +
+        '<td>'+escapeHtml(L.country)+'</td>' +
+        '<td>'+progCountBadge+'</td>' +
+        '<td>'+moduleLines+'</td>' +
+        '<td>'+healthLines+'</td>' +
+        '<td class="'+(L.activated?"yes":"no")+'">'+(L.activated?"Yes":"No")+'</td>' +
+        '<td class="'+(L.paid?"yes":"no")+'">'+(L.paid?"Yes":"No")+'</td>';
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("pagerInfo").textContent =
+      rows.length === 0 ? "No matching learners" :
+      "Showing " + (startIdx+1) + "–" + Math.min(startIdx+PAGE_SIZE, rows.length) + " of " + rows.length.toLocaleString();
+    document.getElementById("prevPage").disabled = page<=1;
+    document.getElementById("nextPage").disabled = page>=totalPages;
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
+  }
+
+  setAdmin(false);
+  updateEmptyState();
+  initCountryMap();
+  loadSnapshotsIndex();
+
+})();
+</script>
+</body>
+</html>
