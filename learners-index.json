@@ -1,0 +1,1 @@
+{"v":2,"kdf":"PBKDF2-SHA256","iterations":600000,"cipher":"AES-256-GCM","salt":"mZ/DLZFQ7vqNXpLDccriGg==","check":{"iv":"+7MdjUZNHIOssdpq","data":"vAjssZXK0DNvpz/RGW+WBGOk/bff4lIvC6tvKEW+XKbytUhqdQivjJgYGzZw0CCNVW3VppE1TZg="},"entries":[{"date":"2026-12-10","kind":"full"}]}
